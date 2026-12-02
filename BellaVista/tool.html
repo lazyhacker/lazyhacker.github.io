@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Hillside Cross-Section, Excavation Estimator &amp; Level 2 Footprint — Vancouver, WA</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -220,7 +221,7 @@
           <span id="metric-drive-pct" class="text-2xl font-bold font-mono-cad text-slate-900">13.5%</span>
           <span id="metric-drive-run" class="text-xs text-slate-500">over 20' straight run</span>
         </div>
-        <p class="text-[11px] text-slate-500 mt-1.5">
+        <p id="metric-drive-note" class="text-[11px] text-slate-500 mt-1.5">
           Comfortable ≤12% · Moderate 12–15% · Steep &gt;15%.
         </p>
       </div>
@@ -242,6 +243,35 @@
         <p id="metric-ridge" class="text-[11px] text-slate-500 mt-1.5">
           Peak Ridge ~149.0' vs. Avg Grade ~121.8' (35' ref).
         </p>
+      </div>
+    </section>
+
+    <!-- 4-Corner Foundation Cut & East Side Retaining Wall Readout -->
+    <section class="bg-white rounded-2xl border border-slate-200 px-4 py-3 shadow-sm">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <!-- East Wall & Rear/West Wall Taper Summary -->
+        <div class="flex flex-wrap items-center gap-x-5 gap-y-2">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-sm bg-rose-700 shrink-0"></span>
+            <span class="text-xs font-bold text-slate-800">East Side Wall (Garage):</span>
+            <span id="east-wall-taper" class="text-xs font-mono-cad font-bold text-rose-700">SE +0.5' → NE +12.6'</span>
+            <span id="east-wall-badge" class="text-[10px] font-mono-cad font-bold px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200">&gt;4' ENG. WALL</span>
+            <span id="east-wall-len" class="text-[11px] text-slate-500">(32' retaining · 24' &gt;4')</span>
+          </div>
+          <div class="hidden sm:block h-4 w-px bg-slate-200"></div>
+          <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
+            <span><strong class="text-slate-600">North Wall:</strong> <span id="north-wall-taper" class="font-mono-cad font-semibold text-slate-900">NW +8.2' → NE +12.6'</span></span>
+            <span><strong class="text-slate-600">West Wall:</strong> <span id="west-wall-taper" class="font-mono-cad font-semibold text-slate-700">SW -0.8' → NW +8.2'</span></span>
+          </div>
+        </div>
+
+        <!-- 4-Corner Exact Cut Chips -->
+        <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-mono-cad">
+          <span class="px-2 py-1 rounded-lg bg-rose-50 border border-rose-200 text-rose-900">NE: <strong id="corner-ne">+12.6'</strong></span>
+          <span class="px-2 py-1 rounded-lg bg-slate-50 border border-slate-200 text-slate-800">NW: <strong id="corner-nw">+8.2'</strong></span>
+          <span class="px-2 py-1 rounded-lg bg-amber-50 border border-amber-200 text-amber-900">SE: <strong id="corner-se">+0.5'</strong></span>
+          <span class="px-2 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-900">SW: <strong id="corner-sw">-0.8'</strong></span>
+        </div>
       </div>
     </section>
 
@@ -355,6 +385,51 @@
         </div>
       </article>
 
+    </section>
+
+    <!-- PANEL 3: INTERACTIVE 3D HILLSIDE & MASSING MODEL (THREE.JS) -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+      <div class="px-4 sm:px-5 py-3 border-b border-slate-100 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="text-[10px] font-mono-cad font-bold uppercase px-2 py-0.5 rounded bg-amber-600 text-white">Panel 3 · 3D</span>
+            <h2 class="text-sm sm:text-base font-bold text-slate-900">Interactive 3D Hillside &amp; Massing Model (Three.js)</h2>
+          </div>
+          <p class="text-xs text-slate-500 mt-0.5">
+            Drag to orbit · Scroll / pinch to zoom · Live-synced with your sliders, House Angle, Terraces &amp; JSON Load.
+          </p>
+        </div>
+
+        <!-- 3D Camera Presets & Overlay Toggles -->
+        <div class="flex flex-wrap items-center gap-1.5">
+          <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200">
+            <button onclick="set3DCamera('sw')" class="px-2.5 py-1 text-[11px] font-semibold rounded-lg bg-white text-slate-900 shadow-sm hover:bg-slate-50 transition-all" id="cam-sw">SW Aerial</button>
+            <button onclick="set3DCamera('street')" class="px-2.5 py-1 text-[11px] font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition-all" id="cam-street">Street</button>
+            <button onclick="set3DCamera('east')" class="px-2.5 py-1 text-[11px] font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition-all" id="cam-east">East Wall</button>
+            <button onclick="set3DCamera('rear')" class="px-2.5 py-1 text-[11px] font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition-all" id="cam-rear">Rear Patio</button>
+            <button onclick="set3DCamera('top')" class="px-2.5 py-1 text-[11px] font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition-all" id="cam-top">Top</button>
+          </div>
+
+          <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 text-[11px] font-medium text-slate-700 cursor-pointer select-none">
+            <input type="checkbox" id="chk-3d-cap" onchange="toggle3DOption('heightCap', this.checked)" class="rounded text-teal-700" />
+            <span>35' Cap</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- 3D Viewport Container -->
+      <div id="three-viewport" class="relative w-full h-[380px] sm:h-[460px] lg:h-[520px] bg-gradient-to-b from-sky-100 to-slate-100 overflow-hidden cursor-grab active:cursor-grabbing" style="touch-action: none;">
+        <!-- Subtle Compass & Controls Hint Overlay -->
+        <div class="pointer-events-none absolute bottom-3 left-3 z-10 flex flex-wrap items-center gap-2 text-[10px] font-mono-cad bg-slate-900/75 text-white px-2.5 py-1.5 rounded-lg backdrop-blur-sm">
+          <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-amber-400"></span>SW View</span>
+          <span class="text-slate-400">|</span>
+          <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-rose-500"></span>Cut Walls</span>
+          <span class="text-slate-400">|</span>
+          <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-400"></span>Terraces</span>
+          <span class="text-slate-400">|</span>
+          <span id="hud-3d-info">Opt 1 · 0° · 60'×32'</span>
+        </div>
+      </div>
     </section>
 
     <!-- CUT-AND-FILL ROCKY SOIL REUSE & TERRACE PLANNER -->
@@ -847,24 +922,99 @@
       const lcy = Math.round(bcy * 1.2); // +20% swell factor
       const trucks = Math.ceil(lcy / 12);
 
-      // Driveway run & slope to the East Garage entry
+      // Driveway run, curb-cut alignment & ADU parking layout (adapts to House Angle)
       const eastLyFront = -state.depth / 2 + (state.preset === 'opt3' ? 8 : 0);
       const pGarFront = localToWorld(state.width * 0.25, eastLyFront);
-      const driveStartX = state.preset === 'opt2'
-        ? Math.max(18, pGarFront.x - 32)
-        : Math.max(15, Math.min(88, pGarFront.x));
+      const gLeft = localToWorld(1, eastLyFront);
+      const gRight = localToWorld(state.width / 2 - 2, eastLyFront);
+
+      // Keep curb cut on the higher East side when rotated (+angle) to avoid the steeper SW fall line
+      let driveStartX;
+      if (state.preset === 'opt2') {
+        driveStartX = Math.max(20, pGarFront.x - 30);
+      } else if (state.angle >= 8) {
+        driveStartX = Math.max(22, Math.min(84, pGarFront.x + state.angle * 0.15));
+      } else {
+        driveStartX = Math.max(18, Math.min(84, pGarFront.x));
+      }
+
       const driveRun = Math.hypot(pGarFront.x - driveStartX, pGarFront.y);
       const driveStartElev = getElev(driveStartX, 0);
       const eastFfe = state.preset === 'opt3' ? state.ffe + 4.0 : state.ffe;
       const driveSlopePct = driveRun > 0 ? Math.abs((eastFfe - driveStartElev) / driveRun) * 100 : 0;
 
+      // Adapt ADU parking pad based on House Angle & Preset
+      const useSharedSpur = state.angle >= 8 || state.preset === 'opt2';
+      let aduPadInfo;
+      if (useSharedSpur) {
+        // Single shared curb cut + contour-aligned ADU spur / turnaround branching west off upper driveway
+        const spurLen = 21;
+        const spurW = 10;
+        const lyTop = -state.depth / 2;
+        const lyBot = lyTop - spurW;
+        const lxRight = 0;
+        const lxLeft = lxRight - spurLen;
+        const spurCorners = [
+          localToWorld(lxLeft, lyTop),
+          localToWorld(lxRight, lyTop),
+          localToWorld(lxRight, lyBot),
+          localToWorld(lxLeft, lyBot)
+        ];
+        const spurCenter = localToWorld((lxLeft + lxRight) / 2, (lyTop + lyBot) / 2);
+        const spurBehindSetback = spurCorners.every((c) => c.y >= 19.5 && c.x >= 5);
+        aduPadInfo = {
+          mode: 'shared-spur',
+          corners: spurCorners,
+          center: spurCenter,
+          behindSetback: spurBehindSetback
+        };
+      } else {
+        // West-side ADU pad behind 20' front setback, shifted clear of the house SW corner
+        const swX = localToWorld(-state.width / 2, -state.depth / 2).x;
+        const padW = 12;
+        const padD = 22;
+        const padX = Math.max(6, Math.min(16, swX - padW - 3));
+        const padY = 20;
+        aduPadInfo = {
+          mode: 'west-pad',
+          x: padX,
+          y: padY,
+          w: padW,
+          d: padD,
+          behindSetback: padX >= 5
+        };
+      }
+
+      // Exact 4-corner coordinates & cut depths (+ = cut into hill / retaining wall, - = exposed daylight)
+      const eastOffset = state.preset === 'opt3' ? 8 : 0;
+      const cornerPts = {
+        sw: localToWorld(-state.width / 2, -state.depth / 2),
+        se: localToWorld(state.width / 2, -state.depth / 2 + eastOffset),
+        nw: localToWorld(-state.width / 2, state.depth / 2),
+        ne: localToWorld(state.width / 2, state.depth / 2 + eastOffset)
+      };
+      const cornerCuts = {
+        sw: getElev(cornerPts.sw.x, cornerPts.sw.y) - state.ffe,
+        nw: getElev(cornerPts.nw.x, cornerPts.nw.y) - state.ffe,
+        se: getElev(cornerPts.se.x, cornerPts.se.y) - eastFfe,
+        ne: getElev(cornerPts.ne.x, cornerPts.ne.y) - eastFfe
+      };
+
+      // Calculate linear feet along the East Garage Wall that retains soil (>0') and requires engineering (>4')
+      const eastSamples = 40;
+      let eastRetCount = 0;
+      let eastEngCount = 0;
+      for (let s = 0; s < eastSamples; s++) {
+        const frac = (s + 0.5) / eastSamples;
+        const cutHere = cornerCuts.se + frac * (cornerCuts.ne - cornerCuts.se);
+        if (cutHere > 0) eastRetCount++;
+        if (cutHere > 4) eastEngCount++;
+      }
+      const eastWallRetainedLen = Math.round((eastRetCount / eastSamples) * state.depth);
+      const eastWallEngLen = Math.round((eastEngCount / eastSamples) * state.depth);
+
       // Check all 4 footprint corners against 5' side and 20' front setbacks
-      const corners = [
-        localToWorld(-state.width / 2, -state.depth / 2),
-        localToWorld(state.width / 2, -state.depth / 2 + (state.preset === 'opt3' ? 8 : 0)),
-        localToWorld(-state.width / 2, state.depth / 2),
-        localToWorld(state.width / 2, state.depth / 2 + (state.preset === 'opt3' ? 8 : 0))
-      ];
+      const corners = [cornerPts.sw, cornerPts.se, cornerPts.nw, cornerPts.ne];
       const encroachments = corners.filter((c) => c.x < 5 || c.x > 95 || c.y < 20 || c.y > 100);
 
       // Building story elevations (9.5' L1, 10' L2, 9' L3 + 3.5' roof pitch)
@@ -891,7 +1041,8 @@
         pStreet, slicePointAt, gradeAtD,
         gradeStreet, gradeFront, gradeRear, gradeMid,
         rearCut, bcy, lcy, trucks,
-        driveRun, driveSlopePct, driveStartX,
+        driveRun, driveSlopePct, driveStartX, gLeft, gRight, aduPadInfo,
+        cornerPts, cornerCuts, eastWallRetainedLen, eastWallEngLen,
         encroachments,
         l2Ffe, l3Ffe, peakRidge, heightVsAvgGrade,
         usableRockyCY, yardPad, shedPad, totalReusedCY, remainingCY, trucksSaved
@@ -937,7 +1088,17 @@
       document.getElementById('metric-drive-pct').textContent = `${m.driveSlopePct.toFixed(1)}%`;
       document.getElementById('metric-drive-run').textContent = state.preset === 'opt2'
         ? `over ~${Math.round(m.driveRun)}' diagonal run`
-        : `over ~${Math.round(m.driveRun)}' run`;
+        : state.angle >= 8
+          ? `over ~${Math.round(m.driveRun)}' East-entry run`
+          : `over ~${Math.round(m.driveRun)}' run`;
+      const driveNoteEl = document.getElementById('metric-drive-note');
+      if (m.aduPadInfo.mode === 'shared-spur') {
+        driveNoteEl.textContent = m.aduPadInfo.behindSetback
+          ? "1 shared curb cut + flared apron & branched ADU spur/turnaround (behind 20' setback)."
+          : "1 shared curb cut + branched ADU spur (increase setback slightly for full 20' clearance).";
+      } else {
+        driveNoteEl.textContent = "Straight-in garage drive + West-side ADU pad · ≤12% comfy · >15% steep.";
+      }
       const driveBadge = document.getElementById('badge-drive');
       if (m.driveSlopePct <= 12) {
         driveBadge.textContent = 'COMFORTABLE';
@@ -962,6 +1123,32 @@
         hBadge.textContent = "EXCEEDS 35'";
         hBadge.className = 'text-[10px] font-mono-cad font-bold px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200';
       }
+
+      // 4-Corner Cut & East Side Retaining Wall Readout
+      const fmtCut = (v) => `${v >= 0 ? '+' : ''}${v.toFixed(1)}'`;
+      const cc = m.cornerCuts;
+      document.getElementById('east-wall-taper').textContent = `SE ${fmtCut(cc.se)} → NE ${fmtCut(cc.ne)}`;
+      document.getElementById('north-wall-taper').textContent = `NW ${fmtCut(cc.nw)} → NE ${fmtCut(cc.ne)}`;
+      document.getElementById('west-wall-taper').textContent = `SW ${fmtCut(cc.sw)} → NW ${fmtCut(cc.nw)}`;
+      document.getElementById('east-wall-len').textContent = `(${m.eastWallRetainedLen}' retaining · ${m.eastWallEngLen}' >4')`;
+
+      const eastMax = Math.max(0, cc.se, cc.ne);
+      const eastBadge = document.getElementById('east-wall-badge');
+      if (eastMax > 4) {
+        eastBadge.textContent = ">4' ENG. WALL";
+        eastBadge.className = 'text-[10px] font-mono-cad font-bold px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200';
+      } else if (eastMax > 0) {
+        eastBadge.textContent = "≤4' STANDARD";
+        eastBadge.className = 'text-[10px] font-mono-cad font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200';
+      } else {
+        eastBadge.textContent = "DAYLIGHT";
+        eastBadge.className = 'text-[10px] font-mono-cad font-bold px-2 py-0.5 rounded-full bg-sky-50 text-sky-700 border border-sky-200';
+      }
+
+      document.getElementById('corner-ne').textContent = fmtCut(cc.ne);
+      document.getElementById('corner-nw').textContent = fmtCut(cc.nw);
+      document.getElementById('corner-se').textContent = fmtCut(cc.se);
+      document.getElementById('corner-sw').textContent = fmtCut(cc.sw);
 
       // Subtitle
       const angleLabel = state.angle === 0 ? '0° (Street Parallel)' : `${state.angle > 0 ? '+' : ''}${state.angle}° Rotated`;
@@ -1234,66 +1421,111 @@
       const px = (xFt) => ox + xFt * sc;
       const py = (yFt) => oy - yFt * sc;
 
-      // Building bounds in unrotated frame around pivot (cx0, cy0)
+      // Footprint pivot, unrotated bounds, and SVG rotation transform
       const { cx0, cy0, xWest, xEast } = getFootprintPivot();
       const xMid = xWest + state.width * 0.48;
-      const rotAttr = `transform="rotate(${state.angle}, ${px(cx0).toFixed(1)}, ${py(cy0).toFixed(1)})"`;
-
       const yFrontW = state.setback;
-      const yFrontE = state.preset === 'opt3' ? state.setback + 8 : state.setback;
       const yRearW = yFrontW + state.depth;
+      const yFrontE = state.preset === 'opt3' ? Math.min(45, state.setback + 8) : state.setback;
       const yRearE = yFrontE + state.depth;
+      const rotAttr = state.angle !== 0
+        ? `transform="rotate(${state.angle}, ${px(cx0).toFixed(1)}, ${py(cy0).toFixed(1)})"`
+        : '';
 
-      // 2' Topographic Contours
+      // Topographic Contours (2' intervals) & Southwest View Cone
       let topoSVG = '';
       let viewConeSVG = '';
       if (state.planLayers.topo) {
-        for (let e = 110; e <= 138; e += 2) {
+        for (let elev = 110; elev <= 138; elev += 2) {
+          const isMajor = elev % 4 === 2;
           const pts = [];
           for (let x = 0; x <= 100; x += 5) {
-            const y = (e - 110 - 0.08 * x) / (0.22 - 0.0002 * x);
+            const y = (elev - 110 - 0.08 * x) / (0.22 - 0.0002 * x);
             pts.push(`${px(x).toFixed(1)},${py(y).toFixed(1)}`);
           }
-          const isMajor = (e % 4 === 2);
-          topoSVG += `<polyline points="${pts.join(' ')}" fill="none" stroke="${isMajor ? '#d97706' : '#fcd34d'}" stroke-width="${isMajor ? 1.1 : 0.7}" opacity="${isMajor ? 0.65 : 0.5}" />`;
-          if ([112, 118, 124, 130, 136].includes(e)) {
-            const lx = 8;
-            const ly = (e - 110 - 0.08 * lx) / (0.22 - 0.0002 * lx);
-            if (ly > 3 && ly < 97) {
-              topoSVG += `<text x="${px(lx)}" y="${py(ly) - 2}" font-family="JetBrains Mono, monospace" font-size="8" font-weight="600" fill="#b45309">${e}'</text>`;
+          topoSVG += `<polyline points="${pts.join(' ')}" fill="none" stroke="${isMajor ? '#b4833e' : '#d6b782'}" stroke-width="${isMajor ? 1.15 : 0.7}" opacity="${isMajor ? 0.8 : 0.55}" />`;
+
+          if ([114, 118, 122, 126, 130, 134].includes(elev)) {
+            const lx = elev <= 122 ? 12 : 84;
+            const ly = (elev - 110 - 0.08 * lx) / (0.22 - 0.0002 * lx);
+            if (ly >= 3 && ly <= 97) {
+              topoSVG += `<text x="${px(lx).toFixed(1)}" y="${(py(ly) - 2).toFixed(1)}" font-family="JetBrains Mono, monospace" font-size="7.5" font-weight="600" fill="#926321">${elev}'</text>`;
             }
           }
         }
-        // SW View Cone (rotates with the house front facade)
+
+        // SW View Cone radiating from the rotated SW front of the living level
+        const swL = localToWorld(-state.width / 2, -state.depth / 2);
+        const swR = localToWorld(state.width * 0.15, -state.depth / 2);
+        const swMid = localToWorld(-state.width * 0.18, -state.depth / 2);
         viewConeSVG = `
-          <g ${rotAttr}>
-            <polygon points="${px(xWest)},${py(yFrontW)} ${px(xMid + 6)},${py(yFrontW)} ${px(xMid - 4)},${py(yFrontW - 36)} ${px(xWest - 20)},${py(yFrontW - 36)}" fill="url(#plan-sw-grad)" />
-            <line x1="${px(xWest + 14)}" y1="${py(yFrontW)}" x2="${px(xWest + 8)}" y2="${py(yFrontW - 28)}" stroke="#d97706" stroke-width="1.8" stroke-dasharray="4 3" marker-end="url(#plan-sw-arrow)" />
-          </g>
+          <polygon points="${px(swL.x).toFixed(1)},${py(swL.y).toFixed(1)} ${px(swR.x).toFixed(1)},${py(swR.y).toFixed(1)} ${px(swR.x - 42).toFixed(1)},${py(swR.y - 42).toFixed(1)} ${px(swL.x - 48).toFixed(1)},${py(swL.y - 36).toFixed(1)}" fill="url(#plan-sw-grad)" />
+          <line x1="${px(swMid.x).toFixed(1)}" y1="${py(swMid.y).toFixed(1)}" x2="${px(swMid.x - 28).toFixed(1)}" y2="${py(swMid.y - 28).toFixed(1)}" stroke="#d97706" stroke-width="1.8" stroke-dasharray="4 3" marker-end="url(#plan-sw-arrow)" />
         `;
       }
 
-      // Level 1 Footprint Below (Dashed) + Dynamic Driveway to Rotated Garage
+      // Level 1 Footprint Below (Dashed) + Angle-Adaptive Driveway & ADU Pad
       let l1SVG = '';
       if (state.planLayers.l1) {
         const eastLyFront = -state.depth / 2 + (state.preset === 'opt3' ? 8 : 0);
-        const gLeft = localToWorld(2, eastLyFront);
-        const gRight = localToWorld(state.width / 2 - 2, eastLyFront);
-        const dStartL = Math.max(8, m.driveStartX - 9);
-        const dStartR = Math.min(92, m.driveStartX + 9);
+        const gLeft = m.gLeft;
+        const gRight = m.gRight;
+        const dStartL = Math.max(8, m.driveStartX - 9.5);
+        const dStartR = Math.min(92, m.driveStartX + 9.5);
         const drivePoly = `${px(dStartL).toFixed(1)},${py(0)} ${px(dStartR).toFixed(1)},${py(0)} ${px(gRight.x).toFixed(1)},${py(gRight.y).toFixed(1)} ${px(gLeft.x).toFixed(1)},${py(gLeft.y).toFixed(1)}`;
         const dMidX = (dStartL + dStartR + gLeft.x + gRight.x) / 4;
         const dMidY = (gLeft.y + gRight.y) / 4;
 
+        // Flared transition apron in front of angled garage doors (visible when rotated ≥5°)
+        let apronSVG = '';
+        if (Math.abs(state.angle) >= 5) {
+          const aLeft = localToWorld(1, eastLyFront - 6);
+          const aRight = localToWorld(state.width / 2 - 2, eastLyFront - 6);
+          const apronPoly = `${px(gLeft.x).toFixed(1)},${py(gLeft.y).toFixed(1)} ${px(gRight.x).toFixed(1)},${py(gRight.y).toFixed(1)} ${px(aRight.x).toFixed(1)},${py(aRight.y).toFixed(1)} ${px(aLeft.x).toFixed(1)},${py(aLeft.y).toFixed(1)}`;
+          apronSVG = `<polygon points="${apronPoly}" fill="#cbd5e1" fill-opacity="0.55" stroke="#475569" stroke-width="0.9" stroke-dasharray="3 2" />`;
+        }
+
+        // Angle-adaptive ADU Parking Pad (Shared Branched Spur when rotated vs. West-Side Pad when parallel)
+        let aduPadSVG = '';
+        if (m.aduPadInfo.mode === 'shared-spur') {
+          const scPts = m.aduPadInfo.corners;
+          const spurPoly = scPts.map((pt) => `${px(pt.x).toFixed(1)},${py(pt.y).toFixed(1)}`).join(' ');
+          // Connecting flare between the ADU spur's east edge and the main driveway's west edge
+          const connX = dStartL + (gLeft.x - dStartL) * 0.62;
+          const connY = gLeft.y * 0.62;
+          const flarePoly = `${px(scPts[1].x).toFixed(1)},${py(scPts[1].y).toFixed(1)} ${px(gLeft.x).toFixed(1)},${py(gLeft.y).toFixed(1)} ${px(connX).toFixed(1)},${py(connY).toFixed(1)} ${px(scPts[2].x).toFixed(1)},${py(scPts[2].y).toFixed(1)}`;
+          const c = m.aduPadInfo.center;
+          const spurStroke = m.aduPadInfo.behindSetback ? '#475569' : '#e11d48';
+          aduPadSVG = `
+            <polygon points="${flarePoly}" fill="#e2e8f0" stroke="#64748b" stroke-width="0.9" stroke-dasharray="3 2" />
+            <polygon points="${spurPoly}" fill="#e2e8f0" stroke="${spurStroke}" stroke-width="1.2" stroke-dasharray="3 2" />
+            <line x1="${px(scPts[3].x).toFixed(1)}" y1="${py(scPts[3].y).toFixed(1)}" x2="${px(scPts[2].x).toFixed(1)}" y2="${py(scPts[2].y).toFixed(1)}" stroke="#64748b" stroke-width="2.2" />
+            <g transform="rotate(${state.angle}, ${px(c.x).toFixed(1)}, ${py(c.y).toFixed(1)})">
+              <text x="${px(c.x).toFixed(1)}" y="${(py(c.y) - 1.5).toFixed(1)}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="6.8" font-weight="700" fill="#334155">ADU SPUR /</text>
+              <text x="${px(c.x).toFixed(1)}" y="${(py(c.y) + 6.5).toFixed(1)}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="6.5" font-weight="600" fill="#475569">TURNAROUND</text>
+            </g>
+          `;
+        } else {
+          const ap = m.aduPadInfo;
+          const appL = Math.max(6, ap.x + 1);
+          const appR = Math.min(94, ap.x + ap.w - 1);
+          aduPadSVG = `
+            <polygon points="${px(appL)},${py(0)} ${px(appR)},${py(0)} ${px(ap.x + ap.w)},${py(ap.y)} ${px(ap.x)},${py(ap.y)}" fill="#e2e8f0" stroke="#94a3b8" stroke-width="0.9" stroke-dasharray="3 2" />
+            <rect x="${px(ap.x)}" y="${py(ap.y + ap.d)}" width="${ap.w * sc}" height="${ap.d * sc}" fill="#e2e8f0" stroke="#64748b" stroke-width="1.1" stroke-dasharray="3 2" />
+            <text x="${px(ap.x + ap.w / 2)}" y="${py(ap.y + ap.d / 2) - 1}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7" font-weight="600" fill="#475569">ADU PAD</text>
+            <text x="${px(ap.x + ap.w / 2)}" y="${py(ap.y + ap.d / 2) + 7}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="6.2" fill="#64748b">12'×22'</text>
+          `;
+        }
+
         l1SVG = `
           <g id="layer-l1-below">
-            <!-- Dynamic Driveway connecting Street to Rotated Garage -->
+            <!-- Angle-Adaptive Driveway & Transition Apron -->
             <polygon points="${drivePoly}" fill="#e2e8f0" stroke="#64748b" stroke-width="1" stroke-dasharray="4 2" />
-            <text x="${px(dMidX).toFixed(1)}" y="${py(dMidY).toFixed(1)}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.5" fill="#475569">DRIVEWAY</text>
+            ${apronSVG}
+            <text x="${px(dMidX).toFixed(1)}" y="${py(dMidY).toFixed(1)}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.5" font-weight="600" fill="#475569">DRIVEWAY</text>
 
-            <!-- ADU Parking Pad (West side behind 20' setback) -->
-            <rect x="${px(7)}" y="${py(42)}" width="${12 * sc}" height="${22 * sc}" fill="#e2e8f0" stroke="#64748b" stroke-width="1" stroke-dasharray="3 2" />
-            <text x="${px(13)}" y="${py(31)}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7" font-weight="600" fill="#475569">ADU PAD</text>
+            <!-- Angle-Adaptive ADU Parking Pad / Branched Spur -->
+            ${aduPadSVG}
 
             <!-- Rotated L1 Building Outlines -->
             <g ${rotAttr}>
@@ -1301,6 +1533,11 @@
               <rect x="${px(xMid)}" y="${py(yRearE)}" width="${(xEast - xMid) * sc}" height="${state.depth * sc}" fill="none" stroke="#334155" stroke-width="1.6" stroke-dasharray="5 3" />
               <!-- L1 ADU (West) -->
               <rect x="${px(xWest)}" y="${py(yRearW)}" width="${(xMid - xWest) * sc}" height="${(state.depth - 2) * sc}" fill="none" stroke="#15803d" stroke-width="1.6" stroke-dasharray="5 3" />
+
+              <!-- Heavy Retaining Walls along Cut Edges (North Rear + East Garage Side) -->
+              ${Math.max(m.cornerCuts.ne, m.cornerCuts.nw) > 0 ? `<line x1="${px(xWest)}" y1="${py(yRearW)}" x2="${px(xEast)}" y2="${py(yRearE)}" stroke="#b91c1c" stroke-width="3.2" stroke-linecap="round" />` : ''}
+              ${Math.max(m.cornerCuts.ne, m.cornerCuts.se) > 0 ? `<line x1="${px(xEast)}" y1="${py(yFrontE)}" x2="${px(xEast)}" y2="${py(yRearE)}" stroke="#b91c1c" stroke-width="3.2" stroke-linecap="round" />` : ''}
+              ${Math.max(m.cornerCuts.ne, m.cornerCuts.se) > 0 ? `<text x="${px(xEast) + 5}" y="${py((yFrontE + yRearE) / 2)}" text-anchor="middle" transform="rotate(90 ${px(xEast) + 5} ${py((yFrontE + yRearE) / 2)})" font-family="JetBrains Mono, monospace" font-size="6.8" font-weight="700" fill="#b91c1c">E WALL ${m.cornerCuts.se.toFixed(1)}'→${m.cornerCuts.ne.toFixed(1)}'</text>` : ''}
             </g>
           </g>
         `;
@@ -1682,21 +1919,908 @@
       }
     }
 
+    // =========================================================================
+    // PANEL 3: INTERACTIVE 3D HILLSIDE & MASSING MODEL (THREE.JS r128)
+    // Coordinate mapping:
+    //   X = xFt - 50       (West = -50, East = +50)
+    //   Z = 50 - yFt       (North/Uphill = -50, South/SE Bella Vista Pl = +50)
+    //   Y = elevFt - 110   (SW street corner 110' = 0)
+    // =========================================================================
+    const threeState = {
+      initialized: false,
+      scene: null,
+      camera: null,
+      renderer: null,
+      dynamicGroup: null,
+      terrainGeo: null,
+      options: {
+        heightCap: false
+      },
+      cam: {
+        theta: -0.62,      // Azimuth angle (radians); negative looks from SW toward NE
+        phi: 1.04,         // Polar angle from +Y axis
+        radius: 132,
+        target: null,
+        isDragging: false,
+        lastX: 0,
+        lastY: 0,
+        pinchDist: 0
+      }
+    };
+
+    function to3D(xFt, yFt, elevFt) {
+      return new THREE.Vector3(xFt - 50, elevFt - 110, 50 - yFt);
+    }
+
+    function disposeGroup(group) {
+      while (group.children.length > 0) {
+        const child = group.children[0];
+        group.remove(child);
+        if (child.isGroup) {
+          disposeGroup(child);
+        } else {
+          if (child.geometry) child.geometry.dispose();
+          if (child.material) {
+            if (Array.isArray(child.material)) {
+              child.material.forEach((mat) => mat.dispose());
+            } else {
+              child.material.dispose();
+            }
+          }
+        }
+      }
+    }
+
+    function updateCameraPosition() {
+      if (!threeState.camera || !threeState.cam.target) return;
+      const { theta, phi, radius, target } = threeState.cam;
+      const x = target.x + radius * Math.sin(phi) * Math.sin(theta);
+      const y = target.y + radius * Math.cos(phi);
+      const z = target.z + radius * Math.sin(phi) * Math.cos(theta);
+      threeState.camera.position.set(x, Math.max(2, y), z);
+      threeState.camera.lookAt(target);
+    }
+
+    function set3DCamera(preset) {
+      const presets = {
+        sw:     { theta: -0.62, phi: 1.04, radius: 132, tx: 0, ty: 14, tz: 4 },
+        street: { theta: -0.18, phi: 1.36, radius: 98,  tx: 6, ty: 12, tz: 14 },
+        east:   { theta: 1.15,  phi: 1.06, radius: 118, tx: 10, ty: 16, tz: 2 },
+        rear:   { theta: 2.62,  phi: 1.08, radius: 124, tx: 0, ty: 18, tz: -4 },
+        top:    { theta: 0.0,   phi: 0.14, radius: 155, tx: 0, ty: 10, tz: 2 }
+      };
+      const p = presets[preset] || presets.sw;
+      threeState.cam.theta = p.theta;
+      threeState.cam.phi = p.phi;
+      threeState.cam.radius = p.radius;
+      if (threeState.cam.target) {
+        threeState.cam.target.set(p.tx, p.ty, p.tz);
+      }
+      updateCameraPosition();
+
+      ['sw', 'street', 'east', 'rear', 'top'].forEach((id) => {
+        const btn = document.getElementById(`cam-${id}`);
+        if (btn) {
+          btn.className = id === preset
+            ? 'px-2.5 py-1 text-[11px] font-semibold rounded-lg bg-white text-slate-900 shadow-sm hover:bg-slate-50 transition-all'
+            : 'px-2.5 py-1 text-[11px] font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition-all';
+        }
+      });
+    }
+
+    function toggle3DOption(key, val) {
+      threeState.options[key] = val;
+      update3DScene(computeMetrics());
+    }
+
+    // Build static parcel terrain, contours, street, setbacks, and perimeter evergreens once
+    function buildStaticTerrain(scene) {
+      const staticGroup = new THREE.Group();
+
+      // 1. Sloped 100'x100' Terrain Mesh with elevation-based vertex coloring
+      const segs = 60;
+      const terrainGeo = new THREE.PlaneGeometry(100, 100, segs, segs);
+      terrainGeo.rotateX(-Math.PI / 2);
+
+      const pos = terrainGeo.attributes.position;
+      const colors = [];
+      const colLow = new THREE.Color('#84a972');
+      const colHigh = new THREE.Color('#668d58');
+      const tmpCol = new THREE.Color();
+
+      for (let i = 0; i < pos.count; i++) {
+        const x3 = pos.getX(i);
+        const z3 = pos.getZ(i);
+        const xFt = x3 + 50;
+        const yFt = 50 - z3;
+        const elev = getElev(xFt, yFt);
+        pos.setY(i, elev - 110);
+
+        const t = Math.min(1, Math.max(0, (elev - 110) / 28));
+        tmpCol.copy(colLow).lerp(colHigh, t);
+        colors.push(tmpCol.r, tmpCol.g, tmpCol.b);
+      }
+      terrainGeo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+      terrainGeo.computeVertexNormals();
+      threeState.terrainGeo = terrainGeo;
+
+      const terrainMat = new THREE.MeshStandardMaterial({
+        vertexColors: true,
+        roughness: 0.92,
+        metalness: 0.02
+      });
+      const terrainMesh = new THREE.Mesh(terrainGeo, terrainMat);
+      terrainMesh.receiveShadow = true;
+      staticGroup.add(terrainMesh);
+
+      // 2. Solid Earth Skirt Walls along the 4 parcel edges (architectural scale-model base)
+      const skirtMat = new THREE.MeshStandardMaterial({ color: '#6b5e51', roughness: 0.95, side: THREE.DoubleSide });
+      const buildSkirt = (getPt) => {
+        const verts = [];
+        const steps = 25;
+        for (let i = 0; i < steps; i++) {
+          const p1 = getPt(i / steps);
+          const p2 = getPt((i + 1) / steps);
+          const y1 = getElev(p1.x, p1.y) - 110;
+          const y2 = getElev(p2.x, p2.y) - 110;
+          const v1t = to3D(p1.x, p1.y, y1 + 110);
+          const v2t = to3D(p2.x, p2.y, y2 + 110);
+          const v1b = new THREE.Vector3(v1t.x, -6, v1t.z);
+          const v2b = new THREE.Vector3(v2t.x, -6, v2t.z);
+          verts.push(
+            v1t.x, v1t.y, v1t.z,  v1b.x, v1b.y, v1b.z,  v2t.x, v2t.y, v2t.z,
+            v2t.x, v2t.y, v2t.z,  v1b.x, v1b.y, v1b.z,  v2b.x, v2b.y, v2b.z
+          );
+        }
+        const g = new THREE.BufferGeometry();
+        g.setAttribute('position', new THREE.Float32BufferAttribute(verts, 3));
+        g.computeVertexNormals();
+        staticGroup.add(new THREE.Mesh(g, skirtMat));
+      };
+      buildSkirt((t) => ({ x: t * 100, y: 0 }));
+      buildSkirt((t) => ({ x: t * 100, y: 100 }));
+      buildSkirt((t) => ({ x: 0, y: t * 100 }));
+      buildSkirt((t) => ({ x: 100, y: t * 100 }));
+
+      // 3. Subtle 2' Topographic Contour Lines draped over the terrain
+      const contourMat = new THREE.LineBasicMaterial({ color: '#475e3c', transparent: true, opacity: 0.35 });
+      for (let elev = 112; elev <= 136; elev += 2) {
+        const pts = [];
+        for (let x = 0; x <= 100; x += 2) {
+          const y = (elev - 110 - 0.08 * x) / (0.22 - 0.0002 * x);
+          if (y >= 0 && y <= 100) {
+            pts.push(to3D(x, y, elev + 0.12));
+          }
+        }
+        if (pts.length >= 2) {
+          staticGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), contourMat));
+        }
+      }
+
+      // 4. Setback Lines (20' Front, 5' Sides) draped on terrain
+      const sbMat = new THREE.LineBasicMaterial({ color: '#0284c7', transparent: true, opacity: 0.75 });
+      const addDrapedLine = (pA, pB) => {
+        const pts = [];
+        for (let i = 0; i <= 24; i++) {
+          const t = i / 24;
+          const x = pA.x + (pB.x - pA.x) * t;
+          const y = pA.y + (pB.y - pA.y) * t;
+          pts.push(to3D(x, y, getElev(x, y) + 0.18));
+        }
+        staticGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), sbMat));
+      };
+      addDrapedLine({ x: 5, y: 20 }, { x: 95, y: 20 });
+      addDrapedLine({ x: 5, y: 20 }, { x: 5, y: 100 });
+      addDrapedLine({ x: 95, y: 20 }, { x: 95, y: 100 });
+
+      // 5. SE Bella Vista Pl (Sloped Roadway at South Frontage)
+      const roadGeo = new THREE.PlaneGeometry(116, 18, 24, 2);
+      roadGeo.rotateX(-Math.PI / 2);
+      const rPos = roadGeo.attributes.position;
+      for (let i = 0; i < rPos.count; i++) {
+        const xFt = Math.max(0, Math.min(100, rPos.getX(i) + 50));
+        rPos.setY(i, getElev(xFt, 0) - 110 - 0.25);
+      }
+      roadGeo.computeVertexNormals();
+      const roadMesh = new THREE.Mesh(roadGeo, new THREE.MeshStandardMaterial({ color: '#475569', roughness: 0.9 }));
+      roadMesh.position.set(0, 0, 59);
+      roadMesh.receiveShadow = true;
+      staticGroup.add(roadMesh);
+
+      // Dashed Road Centerline
+      const stripeMat = new THREE.MeshBasicMaterial({ color: '#e2e8f0' });
+      for (let x = -48; x <= 48; x += 12) {
+        const xFt = Math.max(0, Math.min(100, x + 50));
+        const st = new THREE.Mesh(new THREE.BoxGeometry(6, 0.12, 0.45), stripeMat);
+        st.position.set(x, getElev(xFt, 0) - 110 - 0.15, 59);
+        staticGroup.add(st);
+      }
+
+      // 6. Perimeter Pacific Northwest Evergreens (Uphill North edge for scale)
+      const trunkMat = new THREE.MeshStandardMaterial({ color: '#5c4033', roughness: 0.9 });
+      const foliageMat = new THREE.MeshStandardMaterial({ color: '#2d5a3c', roughness: 0.85 });
+      const treeCoords = [
+        { x: 6, y: 94, s: 1.15 }, { x: 18, y: 96, s: 0.95 },
+        { x: 86, y: 95, s: 1.1 }, { x: 95, y: 88, s: 0.9 }, { x: 95, y: 74, s: 0.85 }
+      ];
+      treeCoords.forEach((tc) => {
+        const gY = getElev(tc.x, tc.y) - 110;
+        const tree = new THREE.Group();
+        const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.45 * tc.s, 0.65 * tc.s, 4 * tc.s, 6), trunkMat);
+        trunk.position.y = 2 * tc.s;
+        trunk.castShadow = true;
+        tree.add(trunk);
+
+        const c1 = new THREE.Mesh(new THREE.ConeGeometry(3.6 * tc.s, 8 * tc.s, 7), foliageMat);
+        c1.position.y = 7 * tc.s;
+        c1.castShadow = true;
+        tree.add(c1);
+
+        const c2 = new THREE.Mesh(new THREE.ConeGeometry(2.6 * tc.s, 6.5 * tc.s, 7), foliageMat);
+        c2.position.y = 11.5 * tc.s;
+        c2.castShadow = true;
+        tree.add(c2);
+
+        tree.position.set(tc.x - 50, gY, 50 - tc.y);
+        staticGroup.add(tree);
+      });
+
+      scene.add(staticGroup);
+    }
+
+    // Dynamically carve/grade terrain vertices under the house, driveway, and ADU spur
+    // so cut-in driveways and daylight doors are never buried by un-excavated terrain
+    function gradeTerrainForSite(m) {
+      if (!threeState.terrainGeo) return;
+      const pos = threeState.terrainGeo.attributes.position;
+      const { cx0, cy0 } = getFootprintPivot();
+      const rad = (state.angle * Math.PI) / 180;
+      const cos = Math.cos(rad);
+      const sin = Math.sin(rad);
+      const eastOffset = state.preset === 'opt3' ? 8 : 0;
+      const eastFfe = state.preset === 'opt3' ? state.ffe + 4.0 : state.ffe;
+
+      const dStartL = Math.max(8, m.driveStartX - 9.5);
+      const dStartR = Math.min(92, m.driveStartX + 9.5);
+      const gFrontY = Math.max(1, (m.gLeft.y + m.gRight.y) / 2);
+      const streetElev = getElev(m.driveStartX, 0);
+
+      for (let i = 0; i < pos.count; i++) {
+        const xFt = pos.getX(i) + 50;
+        const yFt = 50 - pos.getZ(i);
+        const natElev = getElev(xFt, yFt);
+        let targetElev = natElev;
+
+        // 1. House footprint & front apron cut (in house-local coords)
+        const dx = xFt - cx0;
+        const dy = yFt - cy0;
+        const lx = dx * cos - dy * sin;
+        const ly = dx * sin + dy * cos;
+
+        const halfW = state.width / 2;
+        const halfD = state.depth / 2;
+        const padFfe = lx >= 0 ? eastFfe : state.ffe;
+        const lyMin = -halfD + (lx >= 0 ? eastOffset - 6 : -1.5);
+        const lyMax = halfD + (lx >= 0 ? eastOffset : 0);
+
+        if (lx >= -halfW - 3 && lx <= halfW + 3 && ly >= lyMin - 3 && ly <= lyMax + 3) {
+          const distX = Math.max(0, -halfW - lx, lx - halfW);
+          const distY = Math.max(0, lyMin - ly, ly - lyMax);
+          const dEdge = Math.hypot(distX, distY);
+          const blend = Math.min(1, dEdge / 3.0);
+          const cutElev = (padFfe - 0.3) * (1 - blend) + natElev * blend;
+          targetElev = Math.min(targetElev, cutElev);
+        }
+
+        // 2. Main sloped driveway corridor (street y=0 -> garage front)
+        if (yFt >= 0 && yFt <= gFrontY + 4) {
+          const t = Math.max(0, Math.min(1, yFt / gFrontY));
+          const leftX = dStartL + (m.gLeft.x - dStartL) * t;
+          const rightX = dStartR + (m.gRight.x - dStartR) * t;
+          const distDrive = Math.max(0, leftX - xFt, xFt - rightX, yFt - gFrontY);
+          if (distDrive < 4.0) {
+            const blend = Math.min(1, distDrive / 4.0);
+            const driveElev = streetElev + (eastFfe - streetElev) * t;
+            const cutElev = (driveElev - 0.35) * (1 - blend) + natElev * blend;
+            targetElev = Math.min(targetElev, cutElev);
+          }
+        }
+
+        // 3. ADU parking spur / west approach grading
+        if (m.aduPadInfo.mode === 'shared-spur') {
+          // Spur & connecting flare in house-local coords: lx [-22..+3], ly [-halfD-10..-halfD]
+          const distSpurX = Math.max(0, -21 - lx, lx - 3);
+          const distSpurY = Math.max(0, (-halfD - 10) - ly, ly - (-halfD));
+          const dSpur = Math.hypot(distSpurX, distSpurY);
+          if (dSpur < 3.5) {
+            const blend = Math.min(1, dSpur / 3.5);
+            const cutElev = (state.ffe - 0.35) * (1 - blend) + natElev * blend;
+            targetElev = Math.min(targetElev, cutElev);
+          }
+        } else {
+          const ap = m.aduPadInfo;
+          const distPadX = Math.max(0, ap.x - xFt, xFt - (ap.x + ap.w));
+          const distPadY = Math.max(0, -yFt, yFt - (ap.y + ap.d));
+          const dPad = Math.hypot(distPadX, distPadY);
+          if (dPad < 3.0) {
+            const blend = Math.min(1, dPad / 3.0);
+            const padElev = getElev(ap.x + ap.w, ap.y + ap.d) - 0.5;
+            const tApp = Math.min(1, yFt / Math.max(1, ap.y));
+            const appElev = getElev(ap.x + ap.w / 2, 0) + (padElev - getElev(ap.x + ap.w / 2, 0)) * tApp;
+            const cutElev = (appElev - 0.35) * (1 - blend) + natElev * blend;
+            targetElev = Math.min(targetElev, cutElev);
+          }
+        }
+
+        pos.setY(i, targetElev - 110);
+      }
+
+      pos.needsUpdate = true;
+      threeState.terrainGeo.computeVertexNormals();
+    }
+
+    // Helper: Create a thick 3D concrete slab connecting 4 parcel (x, y, elev) corners with crisp borders
+    function createSlabQuad(pts, material, thickness = 0.45) {
+      const slabGroup = new THREE.Group();
+      const topVerts = new Float32Array([
+        pts[0].x, pts[0].y, pts[0].z,
+        pts[1].x, pts[1].y, pts[1].z,
+        pts[2].x, pts[2].y, pts[2].z,
+        pts[0].x, pts[0].y, pts[0].z,
+        pts[2].x, pts[2].y, pts[2].z,
+        pts[3].x, pts[3].y, pts[3].z
+      ]);
+      const topGeo = new THREE.BufferGeometry();
+      topGeo.setAttribute('position', new THREE.BufferAttribute(topVerts, 3));
+      topGeo.computeVertexNormals();
+      const topMesh = new THREE.Mesh(topGeo, material);
+      topMesh.receiveShadow = true;
+      slabGroup.add(topMesh);
+
+      // Side curb skirts so the slab has realistic concrete thickness
+      const sideMat = new THREE.MeshStandardMaterial({ color: '#94a3b8', roughness: 0.9, side: THREE.DoubleSide });
+      const sideVerts = [];
+      for (let i = 0; i < 4; i++) {
+        const a = pts[i];
+        const b = pts[(i + 1) % 4];
+        sideVerts.push(
+          a.x, a.y, a.z,  a.x, a.y - thickness, a.z,  b.x, b.y, b.z,
+          b.x, b.y, b.z,  a.x, a.y - thickness, a.z,  b.x, b.y - thickness, b.z
+        );
+      }
+      const sideGeo = new THREE.BufferGeometry();
+      sideGeo.setAttribute('position', new THREE.Float32BufferAttribute(sideVerts, 3));
+      sideGeo.computeVertexNormals();
+      slabGroup.add(new THREE.Mesh(sideGeo, sideMat));
+
+      // Crisp architectural outline along top edges
+      const borderPts = pts.map((p) => new THREE.Vector3(p.x, p.y + 0.04, p.z));
+      borderPts.push(borderPts[0].clone());
+      const lineGeo = new THREE.BufferGeometry().setFromPoints(borderPts);
+      const lineMat = new THREE.LineBasicMaterial({ color: '#475569' });
+      slabGroup.add(new THREE.Line(lineGeo, lineMat));
+
+      return slabGroup;
+    }
+
+    // Rebuild all dynamic 3D elements (House, Retaining Walls, Driveway, ADU Spur, Terraces, Shed, 35' Cap)
+    function update3DScene(m) {
+      if (!threeState.initialized || !threeState.dynamicGroup) return;
+      gradeTerrainForSite(m);
+      const group = threeState.dynamicGroup;
+      disposeGroup(group);
+
+      const { cx0, cy0 } = getFootprintPivot();
+      const rad = (state.angle * Math.PI) / 180;
+      const eastOffset = state.preset === 'opt3' ? 8 : 0;
+      const eastFfe = state.preset === 'opt3' ? state.ffe + 4.0 : state.ffe;
+
+      // Update HUD label
+      const hud = document.getElementById('hud-3d-info');
+      if (hud) {
+        hud.textContent = `${state.preset.toUpperCase()} · ${state.angle > 0 ? '+' : ''}${state.angle}° · ${state.width}'×${state.depth}' · FFE ${state.ffe.toFixed(1)}'`;
+      }
+
+      // Shared architectural materials (Modern PNW Cedar + Charcoal + Glass)
+      const matConcrete = new THREE.MeshStandardMaterial({ color: '#94a3b8', roughness: 0.85 });
+      const matRetWall  = new THREE.MeshStandardMaterial({ color: '#991b1b', roughness: 0.82 });
+      const matCedar    = new THREE.MeshStandardMaterial({ color: '#c47a44', roughness: 0.72 });
+      const matCharcoal = new THREE.MeshStandardMaterial({ color: '#334155', roughness: 0.7 });
+      const matRoof     = new THREE.MeshStandardMaterial({ color: '#1e293b', roughness: 0.75 });
+      const matGlass    = new THREE.MeshStandardMaterial({ color: '#bae6fd', roughness: 0.18, metalness: 0.25, transparent: true, opacity: 0.78 });
+      const matDeck     = new THREE.MeshStandardMaterial({ color: '#9a5b32', roughness: 0.8 });
+      const matPatio    = new THREE.MeshStandardMaterial({ color: '#cbd5e1', roughness: 0.85 });
+      const matDrive    = new THREE.MeshStandardMaterial({ color: '#e2e8f0', roughness: 0.86, side: THREE.DoubleSide });
+      const matRockery  = new THREE.MeshStandardMaterial({ color: '#57534e', roughness: 0.95 });
+
+      // -----------------------------------------------------------------------
+      // 1. STEPPED 3-LEVEL HOUSE STRUCTURE (ROTATED BY HOUSE ANGLE)
+      // Local coords: +X = East, -X = West, +Z = South (Front/SW View), -Z = North (Uphill)
+      // -----------------------------------------------------------------------
+      const houseGroup = new THREE.Group();
+      houseGroup.position.set(cx0 - 50, 0, 50 - cy0);
+      houseGroup.rotation.y = -rad;
+
+      const W = state.width;
+      const D = state.depth;
+      const l1H = 9.5;
+      const l2H = 10.0;
+      const l3H = 9.0;
+
+      const garW = W * 0.52;
+      const aduW = W - garW;
+      const yL1West = state.ffe - 110;
+      const yL1East = eastFfe - 110;
+      const yL2 = Math.max(yL1West, yL1East) + l1H;
+      const yL3 = yL2 + l2H;
+      const zEastShift = -eastOffset;
+
+      // Foundation stem base extending below grade so no floating edges appear on steep cuts
+      const stemBase = new THREE.Mesh(new THREE.BoxGeometry(W, 4, D), matConcrete);
+      stemBase.position.set(0, Math.min(yL1West, yL1East) - 2, 0);
+      stemBase.receiveShadow = true;
+      houseGroup.add(stemBase);
+
+      // Level 1 East: 2-3 Car Garage & Workshop
+      const l1Gar = new THREE.Mesh(new THREE.BoxGeometry(garW, l1H, D), matCharcoal);
+      l1Gar.position.set(W / 2 - garW / 2, yL1East + l1H / 2, zEastShift);
+      l1Gar.castShadow = true;
+      l1Gar.receiveShadow = true;
+      houseGroup.add(l1Gar);
+
+      // Garage Doors on South Front of East Wing
+      const doorMat = new THREE.MeshStandardMaterial({ color: '#1e293b', roughness: 0.6, metalness: 0.15 });
+      const garDoorMain = new THREE.Mesh(new THREE.BoxGeometry(garW * 0.52, 7.2, 0.35), doorMat);
+      garDoorMain.position.set(W / 2 - garW * 0.34, yL1East + 3.7, D / 2 + zEastShift + 0.12);
+      houseGroup.add(garDoorMain);
+
+      const garDoorSingle = new THREE.Mesh(new THREE.BoxGeometry(garW * 0.28, 7.2, 0.35), doorMat);
+      garDoorSingle.position.set(W / 2 - garW * 0.8, yL1East + 3.7, D / 2 + zEastShift + 0.12);
+      houseGroup.add(garDoorSingle);
+
+      // Level 1 West: 1-BR Daylight ADU (extends up to yL2 cleanly in split-pad mode)
+      const aduH = yL2 - yL1West;
+      const aduD = D - 2;
+      const l1Adu = new THREE.Mesh(new THREE.BoxGeometry(aduW, aduH, aduD), matCedar);
+      l1Adu.position.set(-W / 2 + aduW / 2, yL1West + aduH / 2, 1);
+      l1Adu.castShadow = true;
+      l1Adu.receiveShadow = true;
+      houseGroup.add(l1Adu);
+
+      // Daylight ADU Windows (SW Front & West Side)
+      const aduGlassFront = new THREE.Mesh(new THREE.BoxGeometry(aduW * 0.62, 5.8, 0.25), matGlass);
+      aduGlassFront.position.set(-W / 2 + aduW * 0.45, yL1West + 4.8, D / 2 + 0.08);
+      houseGroup.add(aduGlassFront);
+
+      const aduGlassWest = new THREE.Mesh(new THREE.BoxGeometry(0.25, 5.8, aduD * 0.48), matGlass);
+      aduGlassWest.position.set(-W / 2 - 0.08, yL1West + 4.8, 2);
+      houseGroup.add(aduGlassWest);
+
+      // Crimson Retaining Cut Walls along North (Rear) and East (Garage Side) cut faces
+      const northMaxCut = Math.max(0, m.cornerCuts.ne, m.cornerCuts.nw);
+      if (northMaxCut > 0.3) {
+        const retH = Math.min(l1H + 1.5, northMaxCut);
+        const northRetWall = new THREE.Mesh(new THREE.BoxGeometry(W + 0.6, retH, 0.8), matRetWall);
+        northRetWall.position.set(0, Math.min(yL1West, yL1East) + retH / 2, -D / 2 - 0.35 + zEastShift * 0.5);
+        northRetWall.castShadow = true;
+        houseGroup.add(northRetWall);
+      }
+
+      const eastMaxCut = Math.max(0, m.cornerCuts.ne, m.cornerCuts.se);
+      if (eastMaxCut > 0.3) {
+        const eRetH = Math.min(l1H + 1.5, eastMaxCut);
+        const eastRetWall = new THREE.Mesh(new THREE.BoxGeometry(0.8, eRetH, D + 0.4), matRetWall);
+        eastRetWall.position.set(W / 2 + 0.35, yL1East + eRetH / 2, zEastShift);
+        eastRetWall.castShadow = true;
+        houseGroup.add(eastRetWall);
+      }
+
+      // Level 2: Main Living Space (~1,400 sf) — Cedar & Charcoal with Expansive SW Glass
+      const l2Box = new THREE.Mesh(new THREE.BoxGeometry(W, l2H, D), matCedar);
+      l2Box.position.set(0, yL2 + l2H / 2, 0);
+      l2Box.castShadow = true;
+      l2Box.receiveShadow = true;
+      houseGroup.add(l2Box);
+
+      // Level 2 Floor-to-Ceiling SW Windows (Primary Suite, Great Room, Kitchen)
+      const l2GlassFront = new THREE.Mesh(new THREE.BoxGeometry(W * 0.86, l2H * 0.72, 0.3), matGlass);
+      l2GlassFront.position.set(-W * 0.03, yL2 + l2H * 0.52, D / 2 + 0.08);
+      houseGroup.add(l2GlassFront);
+
+      const l2GlassWest = new THREE.Mesh(new THREE.BoxGeometry(0.3, l2H * 0.68, D * 0.55), matGlass);
+      l2GlassWest.position.set(-W / 2 - 0.08, yL2 + l2H * 0.52, D * 0.14);
+      houseGroup.add(l2GlassWest);
+
+      // Level 2 Roof Overhang / Fascia Slab
+      const l2Roof = new THREE.Mesh(new THREE.BoxGeometry(W + 3.2, 0.8, D + 3.6), matRoof);
+      l2Roof.position.set(0, yL2 + l2H + 0.4, 0.6);
+      l2Roof.castShadow = true;
+      l2Roof.receiveShadow = true;
+      houseGroup.add(l2Roof);
+
+      // Level 2 Cantilevered 8' SW View Deck + Sleek Railing
+      const deckW = W * 0.7;
+      const deckD = 8;
+      const deckX = -W / 2 + deckW / 2;
+      const deckZ = D / 2 + deckD / 2;
+      const deckSlab = new THREE.Mesh(new THREE.BoxGeometry(deckW, 0.7, deckD), matDeck);
+      deckSlab.position.set(deckX, yL2 + 0.15, deckZ);
+      deckSlab.castShadow = true;
+      deckSlab.receiveShadow = true;
+      houseGroup.add(deckSlab);
+
+      const railMat = new THREE.MeshStandardMaterial({ color: '#1e293b', roughness: 0.5, metalness: 0.4 });
+      const frontRail = new THREE.Mesh(new THREE.BoxGeometry(deckW, 0.25, 0.25), railMat);
+      frontRail.position.set(deckX, yL2 + 3.5, D / 2 + deckD - 0.15);
+      houseGroup.add(frontRail);
+
+      const westRail = new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.25, deckD), railMat);
+      westRail.position.set(-W / 2 + 0.15, yL2 + 3.5, deckZ);
+      houseGroup.add(westRail);
+
+      const eastDeckRail = new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.25, deckD), railMat);
+      eastDeckRail.position.set(-W / 2 + deckW - 0.15, yL2 + 3.5, deckZ);
+      houseGroup.add(eastDeckRail);
+
+      for (let p = 0; p <= 4; p++) {
+        const post = new THREE.Mesh(new THREE.BoxGeometry(0.22, 3.2, 0.22), railMat);
+        post.position.set(-W / 2 + 0.15 + (deckW - 0.3) * (p / 4), yL2 + 1.9, D / 2 + deckD - 0.15);
+        houseGroup.add(post);
+      }
+
+      // Level 2 Rear Walk-Out Patio (North Uphill Side)
+      const patioSlab = new THREE.Mesh(new THREE.BoxGeometry(W - 14, 0.5, 10), matPatio);
+      patioSlab.position.set(0, yL2 - 0.1, -D / 2 - 5);
+      patioSlab.receiveShadow = true;
+      houseGroup.add(patioSlab);
+
+      // Level 3: Stepped-Back Secondary Bedrooms (~500 sf) on Uphill Half
+      const l3W = W * 0.68;
+      const l3D = D * 0.52;
+      const l3X = W / 2 - l3W / 2;
+      const l3Z = -D / 2 + l3D / 2;
+      const l3Box = new THREE.Mesh(new THREE.BoxGeometry(l3W, l3H, l3D), matCharcoal);
+      l3Box.position.set(l3X, yL3 + l3H / 2, l3Z);
+      l3Box.castShadow = true;
+      l3Box.receiveShadow = true;
+      houseGroup.add(l3Box);
+
+      // Level 3 SW Clerestory / View Windows
+      const l3Glass = new THREE.Mesh(new THREE.BoxGeometry(l3W * 0.78, l3H * 0.52, 0.25), matGlass);
+      l3Glass.position.set(l3X, yL3 + l3H * 0.56, l3Z + l3D / 2 + 0.08);
+      houseGroup.add(l3Glass);
+
+      // Level 3 Modern Shed Roof Overhang (sloped slightly down toward uphill North)
+      const l3Roof = new THREE.Mesh(new THREE.BoxGeometry(l3W + 3.4, 0.85, l3D + 3.6), matRoof);
+      l3Roof.position.set(l3X, yL3 + l3H + 0.9, l3Z + 0.3);
+      l3Roof.rotation.x = -0.09;
+      l3Roof.castShadow = true;
+      houseGroup.add(l3Roof);
+
+      group.add(houseGroup);
+
+      // -----------------------------------------------------------------------
+      // 2. ANGLE-ADAPTIVE DRIVEWAY, FLARED APRON & ADU PARKING SPUR / PAD
+      // -----------------------------------------------------------------------
+      const dStartL = Math.max(8, m.driveStartX - 9.5);
+      const dStartR = Math.min(92, m.driveStartX + 9.5);
+      const drivePts = [
+        to3D(dStartL, 0, getElev(dStartL, 0) + 0.25),
+        to3D(dStartR, 0, getElev(dStartR, 0) + 0.25),
+        to3D(m.gRight.x, m.gRight.y, eastFfe + 0.18),
+        to3D(m.gLeft.x, m.gLeft.y, eastFfe + 0.18)
+      ];
+      group.add(createSlabQuad(drivePts, matDrive, 0.55));
+
+      // Flared 6' transition apron right in front of angled garage doors
+      if (Math.abs(state.angle) >= 5) {
+        const eastLyFront = -state.depth / 2 + eastOffset;
+        const aLeft = localToWorld(1, eastLyFront - 6);
+        const aRight = localToWorld(state.width / 2 - 2, eastLyFront - 6);
+        const apronPts = [
+          to3D(aLeft.x, aLeft.y, eastFfe - 0.12),
+          to3D(aRight.x, aRight.y, eastFfe - 0.12),
+          to3D(m.gRight.x, m.gRight.y, eastFfe + 0.16),
+          to3D(m.gLeft.x, m.gLeft.y, eastFfe + 0.16)
+        ];
+        group.add(createSlabQuad(apronPts, matDrive, 0.5));
+      }
+
+      if (m.aduPadInfo.mode === 'shared-spur') {
+        const scPts = m.aduPadInfo.corners;
+        const spurElev = state.ffe;
+        const spurTopPts = scPts.map((pt) => to3D(pt.x, pt.y, spurElev + 0.18));
+        group.add(createSlabQuad(spurTopPts, matDrive, 0.5));
+
+        // Connecting concrete flare between the ADU spur and main driveway
+        const connX = dStartL + (m.gLeft.x - dStartL) * 0.62;
+        const connY = m.gLeft.y * 0.62;
+        const connElev = getElev(dStartL, 0) + (eastFfe - getElev(dStartL, 0)) * 0.62;
+        const flarePts = [
+          to3D(scPts[2].x, scPts[2].y, spurElev + 0.16),
+          to3D(connX, connY, connElev + 0.16),
+          to3D(m.gLeft.x, m.gLeft.y, eastFfe + 0.16),
+          to3D(scPts[1].x, scPts[1].y, spurElev + 0.16)
+        ];
+        group.add(createSlabQuad(flarePts, matDrive, 0.5));
+
+        // Rockery retaining base beneath downhill edge of ADU spur
+        const cSpur = m.aduPadInfo.center;
+        const spurBase = new THREE.Mesh(new THREE.BoxGeometry(21, 5.5, 10), matRockery);
+        spurBase.position.set(cSpur.x - 50, spurElev - 110 - 2.9, 50 - cSpur.y);
+        spurBase.rotation.y = -rad;
+        spurBase.castShadow = true;
+        spurBase.receiveShadow = true;
+        group.add(spurBase);
+      } else {
+        const ap = m.aduPadInfo;
+        const padElev = getElev(ap.x + ap.w, ap.y + ap.d) - 0.5;
+        const appL = Math.max(6, ap.x + 1);
+        const appR = Math.min(94, ap.x + ap.w - 1);
+        const appPts = [
+          to3D(appL, 0, getElev(appL, 0) + 0.22),
+          to3D(appR, 0, getElev(appR, 0) + 0.22),
+          to3D(ap.x + ap.w, ap.y, padElev + 0.18),
+          to3D(ap.x, ap.y, padElev + 0.18)
+        ];
+        group.add(createSlabQuad(appPts, matDrive, 0.45));
+
+        const padBase = new THREE.Mesh(new THREE.BoxGeometry(ap.w, 5.5, ap.d), matRockery);
+        padBase.position.set(ap.x + ap.w / 2 - 50, padElev - 110 - 2.9, 50 - (ap.y + ap.d / 2));
+        group.add(padBase);
+
+        const padTop = new THREE.Mesh(new THREE.BoxGeometry(ap.w, 0.4, ap.d), matDrive);
+        padTop.position.set(ap.x + ap.w / 2 - 50, padElev - 110 + 0.15, 50 - (ap.y + ap.d / 2));
+        padTop.receiveShadow = true;
+        group.add(padTop);
+      }
+
+      // -----------------------------------------------------------------------
+      // 3. CUT-AND-FILL FLAT YARD TERRACE & FUTURE SHED PAD (ROCKERY WALLS)
+      // -----------------------------------------------------------------------
+      if (state.planLayers.terraces) {
+        if (m.yardPad.enabled) {
+          const yp = m.yardPad;
+          const yGroup = new THREE.Group();
+          yGroup.position.set(yp.cx - 50, yp.padElev - 110, 50 - yp.cy);
+          yGroup.rotation.y = -(yp.angle * Math.PI) / 180;
+
+          const wallDepth = Math.max(4, yp.maxWallH + 2.5);
+          const rockBase = new THREE.Mesh(new THREE.BoxGeometry(yp.w, wallDepth, yp.d), matRockery);
+          rockBase.position.y = -wallDepth / 2;
+          rockBase.castShadow = true;
+          rockBase.receiveShadow = true;
+          yGroup.add(rockBase);
+
+          const lawnTop = new THREE.Mesh(
+            new THREE.BoxGeometry(yp.w - 0.6, 0.4, yp.d - 0.6),
+            new THREE.MeshStandardMaterial({ color: '#4d9a4c', roughness: 0.9 })
+          );
+          lawnTop.position.y = 0.15;
+          lawnTop.receiveShadow = true;
+          yGroup.add(lawnTop);
+
+          group.add(yGroup);
+        }
+
+        if (m.shedPad.enabled) {
+          const spPad = m.shedPad;
+          const sGroup = new THREE.Group();
+          sGroup.position.set(spPad.cx - 50, spPad.padElev - 110, 50 - spPad.cy);
+          sGroup.rotation.y = -(spPad.angle * Math.PI) / 180;
+
+          const wallDepth = Math.max(4, spPad.maxWallH + 2.5);
+          const rockBase = new THREE.Mesh(new THREE.BoxGeometry(spPad.w, wallDepth, spPad.d), matRockery);
+          rockBase.position.y = -wallDepth / 2;
+          rockBase.castShadow = true;
+          rockBase.receiveShadow = true;
+          sGroup.add(rockBase);
+
+          const gravelTop = new THREE.Mesh(
+            new THREE.BoxGeometry(spPad.w - 0.6, 0.4, spPad.d - 0.6),
+            new THREE.MeshStandardMaterial({ color: '#d6cfc2', roughness: 0.95 })
+          );
+          gravelTop.position.y = 0.15;
+          gravelTop.receiveShadow = true;
+          sGroup.add(gravelTop);
+
+          group.add(sGroup);
+        }
+      }
+
+      // -----------------------------------------------------------------------
+      // 4. OPTIONAL 35' HEIGHT CAP REFERENCE ENVELOPE
+      // -----------------------------------------------------------------------
+      if (threeState.options.heightCap) {
+        const capGeo = new THREE.PlaneGeometry(90, 80, 12, 10);
+        capGeo.rotateX(-Math.PI / 2);
+        const cPos = capGeo.attributes.position;
+        for (let i = 0; i < cPos.count; i++) {
+          const xFt = cPos.getX(i) + 50;
+          const yFt = 60 - cPos.getZ(i);
+          cPos.setY(i, getElev(xFt, yFt) + 35 - 110);
+        }
+        const capMesh = new THREE.Mesh(
+          capGeo,
+          new THREE.MeshBasicMaterial({ color: '#6366f1', wireframe: true, transparent: true, opacity: 0.32 })
+        );
+        capMesh.position.set(0, 0, -10);
+        group.add(capMesh);
+      }
+    }
+
+    function initThreeJS() {
+      if (threeState.initialized || typeof THREE === 'undefined') return;
+      const container = document.getElementById('three-viewport');
+      if (!container) return;
+
+      const width = container.clientWidth || 800;
+      const height = container.clientHeight || 460;
+
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color('#dbeafe');
+      scene.fog = new THREE.Fog('#dbeafe', 180, 360);
+
+      const camera = new THREE.PerspectiveCamera(42, width / height, 1, 600);
+
+      const renderer = new THREE.WebGLRenderer({ antialias: true });
+      renderer.setSize(width, height);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      container.appendChild(renderer.domElement);
+
+      // Warm Pacific Northwest Late-Afternoon Lighting
+      const hemi = new THREE.HemisphereLight('#f0f9ff', '#57534e', 0.72);
+      scene.add(hemi);
+
+      const sun = new THREE.DirectionalLight('#fff7ed', 1.15);
+      sun.position.set(-75, 95, 65);
+      sun.castShadow = true;
+      sun.shadow.mapSize.width = 2048;
+      sun.shadow.mapSize.height = 2048;
+      sun.shadow.camera.near = 10;
+      sun.shadow.camera.far = 280;
+      sun.shadow.camera.left = -85;
+      sun.shadow.camera.right = 85;
+      sun.shadow.camera.top = 85;
+      sun.shadow.camera.bottom = -85;
+      scene.add(sun);
+
+      const fillLight = new THREE.DirectionalLight('#cbd5e1', 0.35);
+      fillLight.position.set(60, 45, -60);
+      scene.add(fillLight);
+
+      buildStaticTerrain(scene);
+
+      const dynamicGroup = new THREE.Group();
+      scene.add(dynamicGroup);
+
+      threeState.scene = scene;
+      threeState.camera = camera;
+      threeState.renderer = renderer;
+      threeState.dynamicGroup = dynamicGroup;
+      threeState.cam.target = new THREE.Vector3(0, 14, 4);
+      threeState.initialized = true;
+
+      updateCameraPosition();
+
+      // Mouse & Touch Orbit + Zoom Controls
+      const dom = renderer.domElement;
+      dom.addEventListener('mousedown', (e) => {
+        threeState.cam.isDragging = true;
+        threeState.cam.lastX = e.clientX;
+        threeState.cam.lastY = e.clientY;
+      });
+      window.addEventListener('mouseup', () => {
+        threeState.cam.isDragging = false;
+      });
+      window.addEventListener('mousemove', (e) => {
+        if (!threeState.cam.isDragging) return;
+        const dx = e.clientX - threeState.cam.lastX;
+        const dy = e.clientY - threeState.cam.lastY;
+        threeState.cam.lastX = e.clientX;
+        threeState.cam.lastY = e.clientY;
+        threeState.cam.theta -= dx * 0.0075;
+        threeState.cam.phi = Math.max(0.12, Math.min(1.48, threeState.cam.phi - dy * 0.0065));
+        updateCameraPosition();
+      });
+      dom.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        threeState.cam.radius = Math.max(48, Math.min(240, threeState.cam.radius + e.deltaY * 0.12));
+        updateCameraPosition();
+      }, { passive: false });
+
+      // Touch Orbit & Pinch Zoom
+      dom.addEventListener('touchstart', (e) => {
+        if (e.touches.length === 1) {
+          threeState.cam.isDragging = true;
+          threeState.cam.lastX = e.touches[0].clientX;
+          threeState.cam.lastY = e.touches[0].clientY;
+        } else if (e.touches.length === 2) {
+          threeState.cam.isDragging = false;
+          threeState.cam.pinchDist = Math.hypot(
+            e.touches[0].clientX - e.touches[1].clientX,
+            e.touches[0].clientY - e.touches[1].clientY
+          );
+        }
+      }, { passive: true });
+      dom.addEventListener('touchmove', (e) => {
+        if (e.touches.length === 1 && threeState.cam.isDragging) {
+          const dx = e.touches[0].clientX - threeState.cam.lastX;
+          const dy = e.touches[0].clientY - threeState.cam.lastY;
+          threeState.cam.lastX = e.touches[0].clientX;
+          threeState.cam.lastY = e.touches[0].clientY;
+          threeState.cam.theta -= dx * 0.008;
+          threeState.cam.phi = Math.max(0.12, Math.min(1.48, threeState.cam.phi - dy * 0.007));
+          updateCameraPosition();
+        } else if (e.touches.length === 2) {
+          const dist = Math.hypot(
+            e.touches[0].clientX - e.touches[1].clientX,
+            e.touches[0].clientY - e.touches[1].clientY
+          );
+          if (threeState.cam.pinchDist > 0) {
+            threeState.cam.radius = Math.max(48, Math.min(240, threeState.cam.radius - (dist - threeState.cam.pinchDist) * 0.35));
+            updateCameraPosition();
+          }
+          threeState.cam.pinchDist = dist;
+        }
+      }, { passive: true });
+      dom.addEventListener('touchend', () => {
+        threeState.cam.isDragging = false;
+        threeState.cam.pinchDist = 0;
+      });
+
+      // Responsive Resize Handling
+      window.addEventListener('resize', () => {
+        const w = container.clientWidth;
+        const h = container.clientHeight;
+        if (w > 0 && h > 0) {
+          camera.aspect = w / h;
+          camera.updateProjectionMatrix();
+          renderer.setSize(w, h);
+        }
+      });
+
+      update3DScene(computeMetrics());
+    }
+
+    function animate3D() {
+      requestAnimationFrame(animate3D);
+      if (threeState.initialized && threeState.renderer && threeState.scene && threeState.camera) {
+        threeState.renderer.render(threeState.scene, threeState.camera);
+      }
+    }
+
     function updateAll() {
       const m = computeMetrics();
       updateMetricsUI(m);
       renderSectionSVG(m);
       renderPlanSVG(m);
+      try {
+        update3DScene(m);
+      } catch (err) {
+        console.error('3D update error:', err);
+      }
       saveStateToLocal();
     }
 
-    // Initialize
+    // Initialize 2D UI on DOMContentLoaded and start 3D loop on window load
     window.addEventListener('DOMContentLoaded', () => {
       loadStateFromLocal();
       syncControlsFromState();
       setMobileTab('section');
       updateAll();
     });
+
+    window.onload = function () {
+      try {
+        initThreeJS();
+        animate3D();
+      } catch (err) {
+        console.error('Three.js initialization failed:', err);
+      }
+    };
   </script>
 </body>
 </html>
