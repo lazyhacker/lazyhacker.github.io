@@ -24,3 +24,27 @@ img {
     border-color: black;  	
     width: 90%;
 }
+
+.mdl-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    padding: 16px;
+}
+
+@media (max-width: 840px) {
+    .mdl-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.mdl-list {
+    list-style: none;
+    padding: 0;
+}
+
+.mdl-list__item {
+    display: flex;
+    align-items: center;
+    padding: 8px 0;
+}
