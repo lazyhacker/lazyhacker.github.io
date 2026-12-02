@@ -414,6 +414,13 @@
             <input type="checkbox" id="chk-3d-cap" onchange="toggle3DOption('heightCap', this.checked)" class="rounded text-teal-700" />
             <span>35' Cap</span>
           </label>
+
+          <button onclick="scrollToPromptGenerator()" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-[11px] font-semibold rounded-lg bg-indigo-600 text-white hover:bg-indigo-700 active:scale-[0.98] transition-all shadow-sm">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z" />
+            </svg>
+            <span>AI Render Prompt</span>
+          </button>
         </div>
       </div>
 
@@ -592,6 +599,95 @@
           </div>
         </div>
 
+      </div>
+    </section>
+
+    <!-- AI 3D RENDER PROMPT GENERATOR -->
+    <section id="section-ai-prompt" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+      <div class="px-4 sm:px-5 py-3.5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="text-[10px] font-mono-cad font-bold uppercase px-2 py-0.5 rounded bg-indigo-600 text-white">AI Prompt</span>
+            <h2 class="text-sm sm:text-base font-bold text-slate-900">Photorealistic 3D Image Prompt Generator</h2>
+          </div>
+          <p class="text-xs text-slate-500 mt-0.5">
+            Live-synced with your exact house dimensions, rotation, retaining walls, driveway layout, and terraces—ready to paste into any image-generating LLM.
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <span id="prompt-word-count" class="text-[11px] font-mono-cad text-slate-500 bg-slate-100 px-2.5 py-1 rounded-lg border border-slate-200">
+            ~0 words
+          </span>
+          <button onclick="downloadAIRenderPrompt()" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-xl bg-white text-slate-700 border border-slate-300 hover:bg-slate-50 active:scale-[0.98] transition-all shadow-sm">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V3" />
+            </svg>
+            <span>Download .txt</span>
+          </button>
+          <button onclick="copyAIRenderPrompt()" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold rounded-xl bg-indigo-600 text-white hover:bg-indigo-700 active:scale-[0.98] transition-all shadow-sm">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+            </svg>
+            <span>Copy Prompt</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Prompt Style & Camera Controls -->
+      <div class="px-4 sm:px-5 py-3.5 bg-slate-50/70 border-b border-slate-100 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <div>
+          <label for="prompt-style" class="block text-[10px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Architectural Style</label>
+          <select id="prompt-style" onchange="onPromptOptionChange()" class="w-full text-xs font-medium bg-white border border-slate-300 rounded-xl px-2.5 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="pnw-modern">Modern PNW (Cedar, Charcoal &amp; Glass)</option>
+            <option value="prairie">Contemporary Prairie (Low Hip Roofs, Broad Eaves &amp; Stone)</option>
+            <option value="craftsman">PNW Craftsman (Timber, Stone &amp; Shakes)</option>
+            <option value="farmhouse">Modern Farmhouse (Board &amp; Batten, Metal Roof)</option>
+            <option value="minimalist">Contemporary Minimalist (Stucco &amp; Black Steel)</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="prompt-camera" class="block text-[10px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Camera Perspective</label>
+          <select id="prompt-camera" onchange="onPromptOptionChange()" class="w-full text-xs font-medium bg-white border border-slate-300 rounded-xl px-2.5 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="sw-aerial">Elevated SW Aerial (Shows Full Lot &amp; Terraces)</option>
+            <option value="street">Street-Level View (from SE Bella Vista Pl)</option>
+            <option value="rear">Rear Walk-Out Patio &amp; Uphill Garden</option>
+            <option value="east">East Garage Wall &amp; Hillside Cut View</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="prompt-lighting" class="block text-[10px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Lighting &amp; Atmosphere</label>
+          <select id="prompt-lighting" onchange="onPromptOptionChange()" class="w-full text-xs font-medium bg-white border border-slate-300 rounded-xl px-2.5 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="golden">Late-Afternoon Golden Hour Sun</option>
+            <option value="morning">Crisp PNW Morning Daylight</option>
+            <option value="overcast">Soft Overcast Pacific Northwest Light</option>
+            <option value="twilight">Blue Hour Twilight (Warm Interior Glow)</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="prompt-shed-mode" class="block text-[10px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Upper Shed Pad &amp; Extras</label>
+          <div class="flex flex-col gap-1.5">
+            <select id="prompt-shed-mode" onchange="onPromptOptionChange()" class="w-full text-xs font-medium bg-white border border-slate-300 rounded-xl px-2.5 py-1.5 text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="clear-pad">Keep Shed Pad Clear (Compacted Gravel Only)</option>
+              <option value="with-shed">Show Matching Future Shed on Pad</option>
+            </select>
+            <label class="inline-flex items-center gap-1.5 text-[11px] font-medium text-slate-600 cursor-pointer select-none px-1">
+              <input type="checkbox" id="prompt-cars" onchange="onPromptOptionChange()" class="rounded text-indigo-600" />
+              <span>Include parked cars for scale</span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Live Prompt Output Textarea -->
+      <div class="p-4 sm:p-5">
+        <textarea id="ai-prompt-output" rows="6" readonly class="w-full font-mono-cad text-xs leading-relaxed text-slate-800 bg-slate-50 border border-slate-200 rounded-xl p-3.5 focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-y"></textarea>
+        <div class="mt-2 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
+          <span>Tip: Adjust any house, driveway, or terrace slider above and this prompt updates automatically.</span>
+          <span class="font-mono-cad text-indigo-700">Works with Gemini, Midjourney, DALL·E, Flux &amp; Ideogram</span>
+        </div>
       </div>
     </section>
   </main>
@@ -2792,34 +2888,180 @@
       }
     }
 
+    // =========================================================================
+    // AI 3D RENDER PROMPT GENERATOR
+    // Dynamically converts current site state + computed metrics into a detailed,
+    // photorealistic architectural rendering prompt for image-generating LLMs.
+    // =========================================================================
+    const promptOptions = {
+      style: 'pnw-modern',
+      camera: 'sw-aerial',
+      lighting: 'golden',
+      shedMode: 'clear-pad',
+      cars: false
+    };
+
+    function scrollToPromptGenerator() {
+      const el = document.getElementById('section-ai-prompt');
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+
+    function onPromptOptionChange() {
+      promptOptions.style = document.getElementById('prompt-style').value;
+      promptOptions.camera = document.getElementById('prompt-camera').value;
+      promptOptions.lighting = document.getElementById('prompt-lighting').value;
+      promptOptions.shedMode = document.getElementById('prompt-shed-mode').value;
+      promptOptions.cars = document.getElementById('prompt-cars').checked;
+      updateAIRenderPrompt(computeMetrics());
+    }
+
+    function buildAIRenderPrompt(m) {
+      const styleMap = {
+        'pnw-modern': 'modern Pacific Northwest stepped 3-level custom home featuring warm horizontal Western red cedar siding, dark charcoal architectural panels, board-formed concrete foundation walls, expansive floor-to-ceiling black-framed windows, and clean cantilevered shed roofs',
+        'prairie': 'contemporary Prairie-style stepped 3-level custom home inspired by Frank Lloyd Wright, featuring strong horizontal lines, low-pitched hipped roofs with deep cantilevered eaves and warm wood soffits, layered horizontal stone and brick piers on the lower level, warm earth-toned stucco and cedar accents, and continuous bands of dark-framed clerestory and corner ribbon windows',
+        'craftsman': 'Pacific Northwest Craftsman stepped 3-level custom home featuring natural basalt stone veneer on the lower daylight level, warm stained cedar shakes, exposed heavy Douglas fir timber beams and knee braces, deep roof overhangs, and Craftsman divided-lite windows',
+        'farmhouse': 'modern farmhouse stepped 3-level custom home featuring crisp warm-white vertical board-and-batten siding, black metal standing-seam shed and gable roofs, natural cedar soffit accents, and expansive black-framed picture windows',
+        'minimalist': 'contemporary minimalist stepped 3-level custom home featuring smooth warm-gray architectural stucco, dark blackened steel trim, expansive frameless corner glass walls, and crisp cantilevered flat roofs'
+      };
+
+      const cameraMap = {
+        'sw-aerial': 'Photorealistic 3D architectural aerial perspective rendering from an elevated southwest viewpoint looking northeast up a steep residential hillside lot',
+        'street': 'Photorealistic 3D architectural eye-level perspective rendering from SE Bella Vista Pl looking north-northeast up the sloped residential hillside lot',
+        'rear': 'Photorealistic 3D architectural perspective rendering from the uphill north rear garden looking south-southwest across the level walk-out patio toward the house and southwest valley view',
+        'east': 'Photorealistic 3D architectural perspective rendering from an elevated southeast viewpoint emphasizing the east garage wall cut into the hillside and the stepped 3-level massing'
+      };
+
+      const lightingMap = {
+        'golden': 'warm late-afternoon golden-hour Pacific Northwest sunlight casting long soft shadows across the hillside',
+        'morning': 'crisp, bright Pacific Northwest morning daylight with clear blue skies and fresh dew on the evergreens',
+        'overcast': 'soft, diffused overcast Pacific Northwest daylight that highlights natural wood grain, stone textures, and lush green foliage',
+        'twilight': 'dramatic blue-hour twilight sky with warm golden interior architectural lighting glowing through the expansive glass windows and exterior soffit lights'
+      };
+
+      const styleDesc = styleMap[promptOptions.style] || styleMap['pnw-modern'];
+      const camDesc = cameraMap[promptOptions.camera] || cameraMap['sw-aerial'];
+      const lightDesc = lightingMap[promptOptions.lighting] || lightingMap['golden'];
+
+      // Orientation description
+      let orientDesc = 'aligned parallel to the residential street at the bottom of the lot';
+      if (state.angle > 3) {
+        orientDesc = `angled ${state.angle} degrees clockwise from the street so the main living level aligns with the natural hillside contours and faces directly toward the southwest view`;
+      } else if (state.angle < -3) {
+        orientDesc = `angled ${Math.abs(state.angle)} degrees counterclockwise from the street`;
+      }
+
+      // Retaining wall & cut description
+      const eastCutNe = Math.max(0, m.cornerCuts.ne).toFixed(1);
+      const eastCutSe = Math.max(0, m.cornerCuts.se).toFixed(1);
+      const cutDesc = `The ${state.width}-foot-wide by ${state.depth}-foot-deep footprint sits ${state.setback} feet back from SE Bella Vista Pl, with its lower level tucked cleanly into the ~21% slope (east garage retaining wall tapering from ${eastCutSe} ft at the front to ${eastCutNe} ft at the uphill northeast corner).`;
+
+      // Driveway & ADU parking description
+      const driveDesc = m.aduPadInfo.mode === 'shared-spur'
+        ? `From a single curb cut on the higher right (east) side of the street, a broom-finish concrete driveway climbs at a ${m.driveSlopePct.toFixed(1)}% grade over ~${Math.round(m.driveRun)} feet to a flared transition apron in front of the 2-to-3 car garage, with a level contour-aligned branched ADU parking spur and turnaround extending left in front of the daylight 1-bedroom ADU.`
+        : `A broom-finish concrete driveway climbs at a ${m.driveSlopePct.toFixed(1)}% grade over ~${Math.round(m.driveRun)} feet straight into the right (east) 2-to-3 car garage, paired with a separate level concrete ADU parking pad tucked behind the 20-foot front setback on the left (west) side.`;
+
+      // Terraces & future shed pad description
+      const terraceParts = [];
+      if (state.planLayers.terraces && m.yardPad.enabled) {
+        const yAlign = m.yardPad.isContourAligned ? 'angled parallel to the hillside contours' : 'set square to the lot';
+        terraceParts.push(`a lower ${m.yardPad.w}'×${m.yardPad.d}' flat green lawn terrace (${yAlign}) supported by a natural basalt rockery retaining wall (~${m.yardPad.maxWallH.toFixed(1)} ft tall)`);
+      }
+      if (state.planLayers.terraces && m.shedPad.enabled) {
+        const sAlign = m.shedPad.isContourAligned ? 'contour-aligned' : 'lot-aligned';
+        const shedDetail = promptOptions.shedMode === 'with-shed'
+          ? `with a matching modern 12'×16' backyard workshop shed sitting neatly on top`
+          : `left completely open and clear as a compacted crushed-gravel pad ready for a future shed (no shed built yet)`;
+        terraceParts.push(`an upper ${m.shedPad.w}'×${m.shedPad.d}' ${sAlign} compacted crushed-gravel terrace behind it supported by a natural basalt rockery wall (~${m.shedPad.maxWallH.toFixed(1)} ft tall), ${shedDetail}`);
+      }
+      const terraceDesc = terraceParts.length > 0
+        ? `On the left (west) side of the sloped yard, excavated rocky subsoil is reused to form ${terraceParts.join(' and ')}.`
+        : 'The sloped side yard is landscaped with native Pacific Northwest ferns, shrubs, and Douglas fir evergreens.';
+
+      const carDesc = promptOptions.cars
+        ? ' Include one modern SUV parked near the garage apron and a compact hatchback parked on the ADU pad for realistic architectural scale.'
+        : ' Keep the driveway and parking pads completely clear of vehicles.';
+
+      return `${camDesc} in Vancouver, Washington (100'×100' parcel). A ${styleDesc} sits ${orientDesc}. ${cutDesc} On Level 1, a 2-to-3 car garage and workshop occupies the right (east) side while a daylight 1-bedroom ADU with large southwest-facing windows occupies the left (west) side. Level 2 spans the full main living floor with expansive southwest view windows, an 8-foot cantilevered view deck with sleek railings across the front, and an at-grade rear walk-out patio on the uphill north side. A smaller partial Level 3 (~500 sq ft) is stepped back toward the uphill north half to keep the street profile low and stay under the 35-foot height limit. ${driveDesc} ${terraceDesc}${carDesc} Lush Pacific Northwest evergreens, native ferns, and neighboring hillside homes frame the lot, illuminated by ${lightDesc}. Ultra-detailed architectural photography, 35mm tilt-shift lens, realistic materials, no text, no labels, no watermarks.`;
+    }
+
+    function updateAIRenderPrompt(m) {
+      const outEl = document.getElementById('ai-prompt-output');
+      const countEl = document.getElementById('prompt-word-count');
+      if (!outEl) return;
+      const prompt = buildAIRenderPrompt(m);
+      outEl.value = prompt;
+      if (countEl) {
+        const words = prompt.trim().split(/\s+/).filter(Boolean).length;
+        countEl.textContent = `~${words} words`;
+      }
+    }
+
+    function copyAIRenderPrompt() {
+      const outEl = document.getElementById('ai-prompt-output');
+      if (!outEl) return;
+      try {
+        outEl.focus();
+        outEl.select();
+        outEl.setSelectionRange(0, outEl.value.length);
+        const ok = document.execCommand('copy');
+        if (ok) {
+          showToast('AI render prompt copied to clipboard');
+        } else {
+          showToast('Select the prompt text and press Ctrl/Cmd+C');
+        }
+      } catch (err) {
+        console.error('Copy failed:', err);
+        showToast('Could not copy prompt automatically');
+      }
+    }
+
+    function downloadAIRenderPrompt() {
+      const outEl = document.getElementById('ai-prompt-output');
+      if (!outEl) return;
+      try {
+        const blob = new Blob([outEl.value], { type: 'text/plain;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `vancouver_hillside_${state.preset}_render_prompt.txt`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast(`Downloaded vancouver_hillside_${state.preset}_render_prompt.txt`);
+      } catch (err) {
+        console.error('Prompt download failed:', err);
+        showToast('Could not download prompt file');
+      }
+    }
+
+    // =========================================================================
+    // MASTER UPDATE & INITIALIZATION
+    // =========================================================================
     function updateAll() {
       const m = computeMetrics();
       updateMetricsUI(m);
       renderSectionSVG(m);
       renderPlanSVG(m);
-      try {
-        update3DScene(m);
-      } catch (err) {
-        console.error('3D update error:', err);
-      }
+      update3DScene(m);
+      updateAIRenderPrompt(m);
       saveStateToLocal();
     }
 
-    // Initialize 2D UI on DOMContentLoaded and start 3D loop on window load
     window.addEventListener('DOMContentLoaded', () => {
       loadStateFromLocal();
       syncControlsFromState();
-      setMobileTab('section');
+      if (window.innerWidth < 1280) {
+        setMobileTab(state.mobileTab);
+      }
       updateAll();
     });
 
     window.onload = function () {
-      try {
-        initThreeJS();
-        animate3D();
-      } catch (err) {
-        console.error('Three.js initialization failed:', err);
-      }
+      initThreeJS();
+      animate3D();
     };
   </script>
 </body>
