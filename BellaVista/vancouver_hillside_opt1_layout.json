@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "savedAt": "2026-12-02T03:52:43.669Z",
+  "parcel": "SE Bella Vista Pl, Vancouver, WA (100x100)",
+  "preset": "opt1",
+  "setback": 32,
+  "ffe": 119,
+  "width": 60,
+  "depth": 28,
+  "angle": 20,
+  "slice": "east",
+  "mobileTab": "section",
+  "planLayers": {
+    "l2": true,
+    "l1": true,
+    "l3": true,
+    "topo": true,
+    "terraces": true
+  },
+  "terraces": {
+    "yard": {
+      "enabled": true,
+      "x": 9,
+      "y": 49,
+      "w": 26,
+      "d": 18,
+      "angle": 20
+    },
+    "shed": {
+      "enabled": true,
+      "x": 10,
+      "y": 67,
+      "w": 30,
+      "d": 18,
+      "angle": 20
+    }
+  }
+}

@@ -1,0 +1,1702 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hillside Cross-Section, Excavation Estimator &amp; Level 2 Footprint — Vancouver, WA</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f3f4f6;
+      color: #0f172a;
+    }
+    .font-mono-cad {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .cad-sheet {
+      background-color: #fcfcfd;
+      background-image:
+        linear-gradient(to right, rgba(148, 163, 184, 0.12) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.12) 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+    input[type="range"] {
+      accent-color: #0f766e;
+    }
+    svg.cad-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      user-select: none;
+    }
+    .hover-zone {
+      cursor: pointer;
+      transition: opacity 0.15s ease;
+    }
+    .hover-zone:hover {
+      opacity: 0.92;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Sticky Top Header & Controls -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 py-3.5">
+      <!-- Title Row -->
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <div>
+          <div class="flex flex-wrap items-center gap-2 text-[11px] font-mono-cad uppercase tracking-wider text-teal-800 bg-teal-50 border border-teal-200/80 px-2.5 py-0.5 rounded-full w-fit mb-1">
+            <span>Vancouver, WA</span>
+            <span>•</span>
+            <span>SE Bella Vista Pl</span>
+            <span>•</span>
+            <span>100' × 100' Parcel (~21% Slope)</span>
+          </div>
+          <h1 class="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">
+            Hillside Cross-Section, Excavation Estimator &amp; Level 2 Footprint
+          </h1>
+        </div>
+
+        <!-- Preset Option Buttons + Export -->
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200" role="tablist">
+            <button id="preset-opt1" onclick="applyPreset('opt1')" class="px-3 py-1.5 text-xs font-semibold rounded-lg transition-all bg-white text-slate-900 shadow-sm">
+              Opt 1: Forward (20')
+            </button>
+            <button id="preset-opt2" onclick="applyPreset('opt2')" class="px-3 py-1.5 text-xs font-semibold rounded-lg transition-all text-slate-600 hover:text-slate-900">
+              Opt 2: Mid-Lot (40')
+            </button>
+            <button id="preset-opt3" onclick="applyPreset('opt3')" class="px-3 py-1.5 text-xs font-semibold rounded-lg transition-all text-slate-600 hover:text-slate-900">
+              Opt 3: Split-Pad
+            </button>
+          </div>
+
+          <button onclick="exportLayoutJSON()" title="Save current layout to a JSON file" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-xl bg-white text-slate-700 border border-slate-300 hover:bg-slate-50 active:scale-[0.98] transition-all shadow-sm">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" />
+            </svg>
+            <span>Save</span>
+          </button>
+
+          <button onclick="document.getElementById('input-load-json').click()" title="Load a saved JSON layout file" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-xl bg-white text-slate-700 border border-slate-300 hover:bg-slate-50 active:scale-[0.98] transition-all shadow-sm">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M12 14V4m0 0l-4 4m4-4l4 4" />
+            </svg>
+            <span>Load</span>
+          </button>
+          <input id="input-load-json" type="file" accept=".json,application/json" onchange="importLayoutJSON(event)" class="hidden" />
+
+          <button onclick="downloadActiveSVG()" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl bg-slate-900 text-white hover:bg-slate-800 active:scale-[0.98] transition-all shadow-sm">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V3" />
+            </svg>
+            <span>Download SVG</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Sliders & Section Slice Bar -->
+      <div class="mt-3.5 pt-3 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 items-center">
+        <!-- Front Setback Slider -->
+        <div class="bg-slate-50 rounded-xl px-3 py-2 border border-slate-200/80">
+          <div class="flex justify-between items-center text-xs mb-1">
+            <span class="font-medium text-slate-600">Front Setback</span>
+            <span id="val-setback" class="font-mono-cad font-bold text-slate-900">20'</span>
+          </div>
+          <input id="slider-setback" type="range" min="20" max="45" step="1" value="20" oninput="onSliderChange()" class="w-full h-1.5 bg-slate-200 rounded-lg cursor-pointer" />
+        </div>
+
+        <!-- Level 1 FFE Slider -->
+        <div class="bg-slate-50 rounded-xl px-3 py-2 border border-slate-200/80">
+          <div class="flex justify-between items-center text-xs mb-1">
+            <span class="font-medium text-slate-600">Level 1 FFE</span>
+            <span id="val-ffe" class="font-mono-cad font-bold text-slate-900">117.0'</span>
+          </div>
+          <input id="slider-ffe" type="range" min="115" max="125" step="0.5" value="117" oninput="onSliderChange()" class="w-full h-1.5 bg-slate-200 rounded-lg cursor-pointer" />
+        </div>
+
+        <!-- Footprint Width Slider -->
+        <div class="bg-slate-50 rounded-xl px-3 py-2 border border-slate-200/80">
+          <div class="flex justify-between items-center text-xs mb-1">
+            <span class="font-medium text-slate-600">Footprint Width</span>
+            <span id="val-width" class="font-mono-cad font-bold text-slate-900">60'</span>
+          </div>
+          <input id="slider-width" type="range" min="52" max="68" step="2" value="60" oninput="onSliderChange()" class="w-full h-1.5 bg-slate-200 rounded-lg cursor-pointer" />
+        </div>
+
+        <!-- Footprint Depth Slider -->
+        <div class="bg-slate-50 rounded-xl px-3 py-2 border border-slate-200/80">
+          <div class="flex justify-between items-center text-xs mb-1">
+            <span class="font-medium text-slate-600">Footprint Depth</span>
+            <span id="val-depth" class="font-mono-cad font-bold text-slate-900">32'</span>
+          </div>
+          <input id="slider-depth" type="range" min="28" max="38" step="1" value="32" oninput="onSliderChange()" class="w-full h-1.5 bg-slate-200 rounded-lg cursor-pointer" />
+        </div>
+
+        <!-- House Rotation Angle Slider -->
+        <div class="bg-slate-50 rounded-xl px-3 py-2 border border-slate-200/80">
+          <div class="flex justify-between items-center text-xs mb-1">
+            <span class="font-medium text-slate-600">House Angle</span>
+            <div class="flex items-center gap-1">
+              <span id="val-angle" class="font-mono-cad font-bold text-teal-800">0°</span>
+              <button onclick="setAngle(0)" title="Parallel to Street" class="px-1 py-0.5 text-[9px] font-mono-cad font-semibold rounded bg-slate-200 hover:bg-slate-300 text-slate-700">0°</button>
+              <button onclick="setAngle(20)" title="Align with Contours & SW View" class="px-1 py-0.5 text-[9px] font-mono-cad font-semibold rounded bg-amber-100 hover:bg-amber-200 text-amber-900">+20°</button>
+            </div>
+          </div>
+          <input id="slider-angle" type="range" min="-25" max="35" step="1" value="0" oninput="onSliderChange()" class="w-full h-1.5 bg-slate-200 rounded-lg cursor-pointer" />
+        </div>
+
+        <!-- Section Slice Toggle -->
+        <div class="bg-slate-50 rounded-xl p-1.5 border border-slate-200/80 flex flex-col">
+          <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 px-1.5 mb-1">Section Slice Axis</span>
+          <div class="grid grid-cols-2 gap-1">
+            <button id="slice-east" onclick="setSlice('east')" class="px-2 py-1 text-[11px] font-semibold rounded-lg bg-slate-900 text-white transition-all">
+              East (Garage)
+            </button>
+            <button id="slice-west" onclick="setSlice('west')" class="px-2 py-1 text-[11px] font-semibold rounded-lg text-slate-600 hover:bg-slate-200/70 transition-all">
+              West (ADU)
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-5 space-y-5">
+
+    <!-- Live Excavation & Grade Metrics Strip -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+      <!-- Card 1: Max Rear Cut & Retaining Wall -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col justify-between">
+        <div class="flex items-start justify-between gap-2">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Max Rear Cut Depth</span>
+          <span id="badge-wall-eng" class="text-[10px] font-mono-cad font-bold px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200">
+            &gt;4' ENG. WALL
+          </span>
+        </div>
+        <div class="mt-2 flex items-baseline gap-2">
+          <span id="metric-cut" class="text-2xl font-bold font-mono-cad text-slate-900">11.4'</span>
+          <span id="metric-cut-sub" class="text-xs text-slate-500">at rear wall (NE corner)</span>
+        </div>
+        <p class="text-[11px] text-slate-500 mt-1.5">
+          Vancouver WA requires structural engineering &amp; permits for retaining walls &gt;4' tall.
+        </p>
+      </div>
+
+      <!-- Card 2: Excavation Volume -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col justify-between">
+        <div class="flex items-start justify-between gap-2">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Est. Excavation Volume</span>
+          <span class="text-[10px] font-mono-cad font-semibold px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200">
+            +20% SWELL
+          </span>
+        </div>
+        <div class="mt-2 flex items-baseline gap-2">
+          <span id="metric-bcy" class="text-2xl font-bold font-mono-cad text-slate-900">495</span>
+          <span class="text-xs font-semibold text-slate-600">BCY</span>
+          <span class="text-slate-300">|</span>
+          <span id="metric-lcy" class="text-base font-bold font-mono-cad text-amber-700">594 LCY</span>
+        </div>
+        <p id="metric-trucks" class="text-[11px] text-slate-500 mt-1.5">
+          ~50 dump truck loads (12 CY each), incl. 2.5' footing allowance.
+        </p>
+      </div>
+
+      <!-- Card 3: Driveway Slope -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col justify-between">
+        <div class="flex items-start justify-between gap-2">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Driveway Slope</span>
+          <span id="badge-drive" class="text-[10px] font-mono-cad font-bold px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200">
+            MODERATE
+          </span>
+        </div>
+        <div class="mt-2 flex items-baseline gap-2">
+          <span id="metric-drive-pct" class="text-2xl font-bold font-mono-cad text-slate-900">13.5%</span>
+          <span id="metric-drive-run" class="text-xs text-slate-500">over 20' straight run</span>
+        </div>
+        <p class="text-[11px] text-slate-500 mt-1.5">
+          Comfortable ≤12% · Moderate 12–15% · Steep &gt;15%.
+        </p>
+      </div>
+
+      <!-- Card 4: Level 2 Elevation & Peak Height -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col justify-between">
+        <div class="flex items-start justify-between gap-2">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">L2 Floor &amp; Peak Height</span>
+          <span id="badge-height" class="text-[10px] font-mono-cad font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+            UNDER 35' CAP
+          </span>
+        </div>
+        <div class="mt-2 flex items-baseline gap-2">
+          <span id="metric-l2-ffe" class="text-2xl font-bold font-mono-cad text-teal-800">126.5'</span>
+          <span class="text-xs text-slate-500">L2 FFE</span>
+          <span class="text-slate-300">|</span>
+          <span id="metric-height-avg" class="text-sm font-bold font-mono-cad text-slate-700">27.2' tall</span>
+        </div>
+        <p id="metric-ridge" class="text-[11px] text-slate-500 mt-1.5">
+          Peak Ridge ~149.0' vs. Avg Grade ~121.8' (35' ref).
+        </p>
+      </div>
+    </section>
+
+    <!-- Mobile Tab Switcher (visible on < xl screens) -->
+    <div class="flex xl:hidden bg-white rounded-xl p-1 border border-slate-200 shadow-sm">
+      <button id="tab-section" onclick="setMobileTab('section')" class="flex-1 py-2 text-xs font-semibold rounded-lg bg-slate-900 text-white">
+        1. N–S Cross-Section (Excavation)
+      </button>
+      <button id="tab-plan" onclick="setMobileTab('plan')" class="flex-1 py-2 text-xs font-semibold rounded-lg text-slate-600">
+        2. Level 2 Footprint &amp; Stacking
+      </button>
+    </div>
+
+    <!-- Dual Architectural Panels -->
+    <section class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+
+      <!-- PANEL 1: North–South Cross-Section SVG (7 cols on xl) -->
+      <article id="panel-section" class="xl:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+        <div class="px-4 py-3 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="text-[10px] font-mono-cad font-bold uppercase px-2 py-0.5 rounded bg-slate-900 text-white">Panel 1</span>
+              <h2 class="text-sm sm:text-base font-bold text-slate-900">North–South Cross-Section (Side Profile)</h2>
+            </div>
+            <p id="section-subtitle" class="text-xs text-slate-500 mt-0.5">
+              Showing East Slice (Garage/Workshop) · South (SE Bella Vista Pl) → North (Uphill)
+            </p>
+          </div>
+          <div class="flex items-center gap-3 text-[11px] text-slate-600">
+            <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded-sm bg-rose-200 border border-rose-600"></span>Cut Zone</span>
+            <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded-sm bg-teal-100 border border-teal-700"></span>Level 2</span>
+            <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded-sm bg-indigo-100 border border-indigo-600"></span>Level 3</span>
+          </div>
+        </div>
+
+        <div class="cad-sheet p-2 sm:p-4 relative">
+          <div id="section-svg-container"></div>
+          <!-- Interactive Tooltip -->
+          <div id="cad-tooltip" class="hidden pointer-events-none fixed z-50 bg-slate-900/95 text-white text-xs px-3 py-2 rounded-xl shadow-lg border border-slate-700 max-w-xs">
+            <div id="tt-title" class="font-bold text-teal-300"></div>
+            <div id="tt-body" class="text-slate-200 mt-0.5 leading-snug"></div>
+          </div>
+        </div>
+
+        <!-- Section Legend / Footnotes -->
+        <div class="px-4 py-2.5 bg-slate-50 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-600">
+          <span><strong>Floor-to-Floor:</strong> L1 = 9.5' · L2 = 10' (vaulted SW) · L3 = 9' (stepped back N)</span>
+          <span class="font-mono-cad text-slate-500">Hover zones for details</span>
+        </div>
+      </article>
+
+      <!-- PANEL 2: Dedicated Level 2 Footprint & Vertical Stacking Plan (5 cols on xl) -->
+      <article id="panel-plan" class="xl:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+        <div class="px-4 py-3 border-b border-slate-100">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="text-[10px] font-mono-cad font-bold uppercase px-2 py-0.5 rounded bg-teal-700 text-white">Panel 2</span>
+              <h2 class="text-sm sm:text-base font-bold text-slate-900">Level 2 Footprint &amp; Stacking Plan</h2>
+            </div>
+            <span id="badge-setback-check" class="text-[10px] font-mono-cad font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+              WITHIN SETBACKS
+            </span>
+          </div>
+
+          <!-- Plan Layer Toggles -->
+          <div class="mt-2.5 flex flex-wrap gap-1.5">
+            <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-teal-200 bg-teal-50/80 text-[11px] font-semibold text-teal-900 cursor-pointer select-none">
+              <input type="checkbox" id="chk-l2" checked onchange="togglePlanLayer('l2', this.checked)" class="rounded text-teal-700" />
+              <span>Level 2 Main</span>
+            </label>
+            <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-50 text-[11px] font-medium text-slate-700 cursor-pointer select-none">
+              <input type="checkbox" id="chk-l1" checked onchange="togglePlanLayer('l1', this.checked)" class="rounded text-slate-700" />
+              <span>L1 Below</span>
+            </label>
+            <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-indigo-200 bg-indigo-50/70 text-[11px] font-medium text-indigo-900 cursor-pointer select-none">
+              <input type="checkbox" id="chk-l3" checked onchange="togglePlanLayer('l3', this.checked)" class="rounded text-indigo-700" />
+              <span>L3 Above</span>
+            </label>
+            <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-amber-200 bg-amber-50/70 text-[11px] font-medium text-amber-900 cursor-pointer select-none">
+              <input type="checkbox" id="chk-topo" checked onchange="togglePlanLayer('topo', this.checked)" class="rounded text-amber-700" />
+              <span>Contours &amp; SW View</span>
+            </label>
+            <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-emerald-200 bg-emerald-50/80 text-[11px] font-semibold text-emerald-900 cursor-pointer select-none">
+              <input type="checkbox" id="chk-terraces" checked onchange="togglePlanLayer('terraces', this.checked)" class="rounded text-emerald-700" />
+              <span>Terraces &amp; Shed</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="cad-sheet p-2 sm:p-3">
+          <div id="plan-svg-container"></div>
+        </div>
+
+        <!-- Area Summary Box -->
+        <div class="px-4 py-3 bg-slate-50 border-t border-slate-200/80 grid grid-cols-3 gap-2 text-center">
+          <div class="bg-white rounded-xl border border-teal-200 px-2 py-2">
+            <div class="text-[10px] font-semibold uppercase tracking-wider text-teal-700">Main House</div>
+            <div id="sf-main" class="text-sm font-bold font-mono-cad text-slate-900 mt-0.5">1,900 sf</div>
+            <div class="text-[10px] text-slate-500">L2 (1,400) + L3 (500)</div>
+          </div>
+          <div class="bg-white rounded-xl border border-slate-200 px-2 py-2">
+            <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-500">L1 Garage/Shop</div>
+            <div id="sf-garage" class="text-sm font-bold font-mono-cad text-slate-900 mt-0.5">~960 sf</div>
+            <div class="text-[10px] text-slate-500">2–3 Car + Shop</div>
+          </div>
+          <div class="bg-white rounded-xl border border-emerald-200 px-2 py-2">
+            <div class="text-[10px] font-semibold uppercase tracking-wider text-emerald-700">L1 1-BR ADU</div>
+            <div id="sf-adu" class="text-sm font-bold font-mono-cad text-slate-900 mt-0.5">~780 sf</div>
+            <div class="text-[10px] text-slate-500">Limit: 1,000 sf</div>
+          </div>
+        </div>
+      </article>
+
+    </section>
+
+    <!-- CUT-AND-FILL ROCKY SOIL REUSE & TERRACE PLANNER -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+      <div class="px-4 sm:px-5 py-3.5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="text-[10px] font-mono-cad font-bold uppercase px-2 py-0.5 rounded bg-emerald-700 text-white">Soil Reuse</span>
+            <h2 class="text-sm sm:text-base font-bold text-slate-900">Cut-and-Fill Terrace &amp; Future Shed Pad Planner</h2>
+          </div>
+          <p class="text-xs text-slate-500 mt-0.5">
+            Assumes ~85% of excavated earth is reusable rocky subsoil (~15% organic topsoil stripped for landscaping).
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="alignTerracesToContours()" class="px-2.5 py-1 text-[11px] font-mono-cad font-semibold rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 transition-colors">
+            Align Both to Contours (+20°)
+          </button>
+          <div id="badge-soil-balance" class="text-[11px] font-mono-cad font-bold px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 w-fit">
+            BALANCED ON-SITE
+          </div>
+        </div>
+      </div>
+
+      <!-- Soil Balance Progress Bar & Metrics -->
+      <div class="px-4 sm:px-5 py-4 bg-slate-50/70 border-b border-slate-100">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-3">
+          <div class="bg-white rounded-xl border border-slate-200 px-3.5 py-2.5">
+            <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-500">Usable Rocky Subsoil</div>
+            <div class="mt-0.5 flex items-baseline gap-1.5">
+              <span id="soil-avail-cy" class="text-lg font-bold font-mono-cad text-slate-900">421</span>
+              <span class="text-xs text-slate-500">BCY (85% of dig)</span>
+            </div>
+          </div>
+          <div class="bg-white rounded-xl border border-emerald-200 px-3.5 py-2.5">
+            <div class="text-[10px] font-semibold uppercase tracking-wider text-emerald-700">Reused in Terraces</div>
+            <div class="mt-0.5 flex items-baseline gap-1.5">
+              <span id="soil-used-cy" class="text-lg font-bold font-mono-cad text-emerald-800">128</span>
+              <span id="soil-used-pct" class="text-xs font-semibold text-emerald-700">BCY (30% reused)</span>
+            </div>
+          </div>
+          <div class="bg-white rounded-xl border border-amber-200 px-3.5 py-2.5">
+            <div id="soil-rem-label" class="text-[10px] font-semibold uppercase tracking-wider text-amber-800">Remaining to Haul / Spread</div>
+            <div class="mt-0.5 flex items-baseline gap-1.5">
+              <span id="soil-rem-cy" class="text-lg font-bold font-mono-cad text-amber-900">293</span>
+              <span id="soil-trucks-saved" class="text-xs text-slate-500">BCY (~13 trucks saved)</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Visual Utilization Bar -->
+        <div class="w-full h-3 bg-slate-200 rounded-full overflow-hidden flex">
+          <div id="bar-yard" class="h-full bg-emerald-600 transition-all duration-200" style="width: 22%;" title="Flat Yard Terrace"></div>
+          <div id="bar-shed" class="h-full bg-amber-600 transition-all duration-200" style="width: 8%;" title="Future Shed Pad"></div>
+        </div>
+        <div class="mt-1.5 flex flex-wrap items-center justify-between text-[11px] text-slate-500">
+          <div class="flex items-center gap-4">
+            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span>Flat Yard Terrace</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-600"></span>Future Shed Pad</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-slate-300"></span>Remaining Subsoil</span>
+          </div>
+          <span class="font-mono-cad">Tip: Keep rockery walls ≤4' to avoid engineered wall permits</span>
+        </div>
+      </div>
+
+      <!-- Two Interactive Pad Controllers -->
+      <div class="p-4 sm:p-5 grid grid-cols-1 lg:grid-cols-2 gap-4">
+
+        <!-- Controller 1: Flat Yard / ADU Terrace -->
+        <div class="rounded-xl border border-emerald-200/80 bg-emerald-50/30 p-3.5 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+              <input type="checkbox" id="chk-yard-enable" checked onchange="onTerraceChange()" class="w-4 h-4 rounded text-emerald-700" />
+              <span class="text-sm font-bold text-slate-900">Flat Yard / ADU Terrace</span>
+            </label>
+            <div class="flex items-center gap-1.5">
+              <span id="yard-cy-badge" class="text-[11px] font-mono-cad font-bold px-2 py-0.5 rounded-md bg-white border border-emerald-200 text-emerald-800">92 BCY</span>
+              <span id="yard-wall-badge" class="text-[10px] font-mono-cad font-bold px-2 py-0.5 rounded-md bg-amber-50 border border-amber-200 text-amber-800">WALL: 4.8'</span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+            <div>
+              <div class="flex justify-between text-[11px] mb-0.5"><span class="text-slate-600">Pos X (E)</span><span id="val-yard-x" class="font-mono-cad font-bold">6'</span></div>
+              <input id="sl-yard-x" type="range" min="5" max="76" step="1" value="6" oninput="onTerraceChange()" class="w-full h-1.5 bg-slate-200 rounded-lg cursor-pointer" />
+            </div>
+            <div>
+              <div class="flex justify-between text-[11px] mb-0.5"><span class="text-slate-600">Pos Y (N)</span><span id="val-yard-y" class="font-mono-cad font-bold">44'</span></div>
+              <input id="sl-yard-y" type="range" min="20" max="74" step="1" value="44" oninput="onTerraceChange()" class="w-full h-1.5 bg-slate-200 rounded-lg cursor-pointer" />
+            </div>
+            <div>
+              <div class="flex justify-between text-[11px] mb-0.5"><span class="text-slate-600">Width</span><span id="val-yard-w" class="font-mono-cad font-bold">22'</span></div>
+              <input id="sl-yard-w" type="range" min="14" max="46" step="2" value="22" oninput="onTerraceChange()" class="w-full h-1.5 bg-slate-200 rounded-lg cursor-pointer" />
+            </div>
+            <div>
+              <div class="flex justify-between text-[11px] mb-0.5"><span class="text-slate-600">Depth</span><span id="val-yard-d" class="font-mono-cad font-bold">26'</span></div>
+              <input id="sl-yard-d" type="range" min="14" max="38" step="2" value="26" oninput="onTerraceChange()" class="w-full h-1.5 bg-slate-200 rounded-lg cursor-pointer" />
+            </div>
+            <div class="col-span-2 sm:col-span-1">
+              <div class="flex justify-between items-center text-[11px] mb-0.5">
+                <span class="text-slate-600">Angle</span>
+                <div class="flex items-center gap-1">
+                  <span id="val-yard-angle" class="font-mono-cad font-bold text-emerald-800">0°</span>
+                  <button onclick="setTerraceAngle('yard', 0)" class="px-1 py-0.2 text-[9px] font-mono-cad font-semibold rounded bg-slate-200 hover:bg-slate-300 text-slate-700">0°</button>
+                  <button onclick="setTerraceAngle('yard', 20)" class="px-1 py-0.2 text-[9px] font-mono-cad font-semibold rounded bg-amber-100 hover:bg-amber-200 text-amber-900">+20°</button>
+                </div>
+              </div>
+              <input id="sl-yard-angle" type="range" min="-25" max="35" step="1" value="0" oninput="onTerraceChange()" class="w-full h-1.5 bg-slate-200 rounded-lg cursor-pointer" />
+            </div>
+          </div>
+          <div id="yard-meta" class="text-[11px] text-slate-600 font-mono-cad">
+            Area: 572 sq ft · Elev: ~125.6' · L-shaped corner wall
+          </div>
+        </div>
+
+        <!-- Controller 2: Future Shed Pad -->
+        <div class="rounded-xl border border-amber-200/80 bg-amber-50/30 p-3.5 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+              <input type="checkbox" id="chk-shed-enable" checked onchange="onTerraceChange()" class="w-4 h-4 rounded text-amber-700" />
+              <span class="text-sm font-bold text-slate-900">Future Shed Pad</span>
+            </label>
+            <div class="flex items-center gap-1.5">
+              <span id="shed-cy-badge" class="text-[11px] font-mono-cad font-bold px-2 py-0.5 rounded-md bg-white border border-amber-200 text-amber-900">36 BCY</span>
+              <span id="shed-wall-badge" class="text-[10px] font-mono-cad font-bold px-2 py-0.5 rounded-md bg-amber-50 border border-amber-200 text-amber-800">WALL: 4.5'</span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+            <div>
+              <div class="flex justify-between text-[11px] mb-0.5"><span class="text-slate-600">Pos X (E)</span><span id="val-shed-x" class="font-mono-cad font-bold">6'</span></div>
+              <input id="sl-shed-x" type="range" min="5" max="78" step="1" value="6" oninput="onTerraceChange()" class="w-full h-1.5 bg-slate-200 rounded-lg cursor-pointer" />
+            </div>
+            <div>
+              <div class="flex justify-between text-[11px] mb-0.5"><span class="text-slate-600">Pos Y (N)</span><span id="val-shed-y" class="font-mono-cad font-bold">74'</span></div>
+              <input id="sl-shed-y" type="range" min="20" max="82" step="1" value="74" oninput="onTerraceChange()" class="w-full h-1.5 bg-slate-200 rounded-lg cursor-pointer" />
+            </div>
+            <div>
+              <div class="flex justify-between text-[11px] mb-0.5"><span class="text-slate-600">Width</span><span id="val-shed-w" class="font-mono-cad font-bold">20'</span></div>
+              <input id="sl-shed-w" type="range" min="14" max="30" step="2" value="20" oninput="onTerraceChange()" class="w-full h-1.5 bg-slate-200 rounded-lg cursor-pointer" />
+            </div>
+            <div>
+              <div class="flex justify-between text-[11px] mb-0.5"><span class="text-slate-600">Depth</span><span id="val-shed-d" class="font-mono-cad font-bold">16'</span></div>
+              <input id="sl-shed-d" type="range" min="12" max="24" step="2" value="16" oninput="onTerraceChange()" class="w-full h-1.5 bg-slate-200 rounded-lg cursor-pointer" />
+            </div>
+            <div class="col-span-2 sm:col-span-1">
+              <div class="flex justify-between items-center text-[11px] mb-0.5">
+                <span class="text-slate-600">Angle</span>
+                <div class="flex items-center gap-1">
+                  <span id="val-shed-angle" class="font-mono-cad font-bold text-amber-900">0°</span>
+                  <button onclick="setTerraceAngle('shed', 0)" class="px-1 py-0.2 text-[9px] font-mono-cad font-semibold rounded bg-slate-200 hover:bg-slate-300 text-slate-700">0°</button>
+                  <button onclick="setTerraceAngle('shed', 20)" class="px-1 py-0.2 text-[9px] font-mono-cad font-semibold rounded bg-amber-100 hover:bg-amber-200 text-amber-900">+20°</button>
+                </div>
+              </div>
+              <input id="sl-shed-angle" type="range" min="-25" max="35" step="1" value="0" oninput="onTerraceChange()" class="w-full h-1.5 bg-slate-200 rounded-lg cursor-pointer" />
+            </div>
+          </div>
+          <div id="shed-meta" class="text-[11px] text-slate-600 font-mono-cad">
+            Pad: 320 sq ft (fits 12'×16' shed + walkway) · Elev: ~131.5' · Within 5' setbacks
+          </div>
+        </div>
+
+      </div>
+    </section>
+  </main>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden bg-slate-900 text-white text-xs px-4 py-2.5 rounded-xl shadow-lg border border-slate-700">
+    SVG downloaded
+  </div>
+
+  <script>
+    // =========================================================================
+    // STATE & TOPOGRAPHY MODEL (SE Bella Vista Pl, Vancouver, WA)
+    // x = 0 (West) to 100 (East)
+    // y = 0 (South / SE Bella Vista Pl) to 100 (North / Uphill)
+    // SW(0,0)=110', SE(100,0)=118', NW(0,100)=132', NE(100,100)=138'
+    // =========================================================================
+    const state = {
+      preset: 'opt1',      // 'opt1' | 'opt2' | 'opt3'
+      setback: 20,         // Front setback (ft)
+      ffe: 117.0,          // Level 1 FFE (ft)
+      width: 60,           // Building footprint width (ft)
+      depth: 32,           // Building footprint depth (ft)
+      angle: 0,            // Clockwise rotation in degrees (+20° aligns with contours & SW view)
+      slice: 'east',       // 'east' | 'west'
+      mobileTab: 'section',
+      planLayers: {
+        l2: true,
+        l1: true,
+        l3: true,
+        topo: true,
+        terraces: true
+      },
+      terraces: {
+        yard: { enabled: true, x: 6, y: 44, w: 22, d: 26, angle: 0 },
+        shed: { enabled: true, x: 6, y: 74, w: 20, d: 16, angle: 0 }
+      }
+    };
+
+    // Elevation at any (x, y) on the 100'x100' parcel
+    function getElev(x, y) {
+      return 110 + 0.08 * x + 0.22 * y - 0.0002 * x * y;
+    }
+
+    // Center pivot of the main footprint in parcel feet (x East, y North)
+    function getFootprintPivot() {
+      const xEast = 92;
+      const xWest = Math.max(8, xEast - state.width);
+      const cx0 = (xWest + xEast) / 2;
+      const cy0 = state.setback + state.depth / 2;
+      return { cx0, cy0, xWest, xEast };
+    }
+
+    // Convert house-local coordinates (lx: -W/2..+W/2, ly: -D/2..+D/2) to parcel (x, y)
+    // Positive angle rotates clockwise so the front wall turns toward the Southwest
+    function localToWorld(lx, ly, angleDeg = state.angle) {
+      const { cx0, cy0 } = getFootprintPivot();
+      const rad = (angleDeg * Math.PI) / 180;
+      const cos = Math.cos(rad);
+      const sin = Math.sin(rad);
+      return {
+        x: cx0 + lx * cos + ly * sin,
+        y: cy0 - lx * sin + ly * cos
+      };
+    }
+
+    // Active slice parameters (handles Option 3 split-pad offset automatically)
+    function getActiveSliceParams() {
+      const isEast = state.slice === 'east';
+      const lxSlice = isEast ? state.width * 0.25 : -state.width * 0.25;
+      let setback = state.setback;
+      let ffe = state.ffe;
+      let lyOffset = 0;
+
+      if (state.preset === 'opt3' && isEast) {
+        // In Option 3, East Garage pad is +8' further back and +4' higher than West ADU pad
+        lyOffset = 8;
+        setback = Math.min(45, state.setback + 8);
+        ffe = state.ffe + 4.0;
+      }
+      return { lxSlice, lyOffset, setback, ffe, isEast };
+    }
+
+    // =========================================================================
+    // PRESETS & CONTROLS
+    // =========================================================================
+    function applyPreset(presetId) {
+      state.preset = presetId;
+      if (presetId === 'opt1') {
+        state.setback = 20;
+        state.ffe = 117.0;
+        state.width = 60;
+        state.depth = 32;
+      } else if (presetId === 'opt2') {
+        state.setback = 40;
+        state.ffe = 122.0;
+        state.width = 60;
+        state.depth = 32;
+      } else if (presetId === 'opt3') {
+        // Base values correspond to West ADU pad (20' back, 116' FFE); East pad auto-offsets to 28' / 120'
+        state.setback = 20;
+        state.ffe = 116.0;
+        state.width = 60;
+        state.depth = 32;
+      }
+
+      // Sync sliders
+      document.getElementById('slider-setback').value = state.setback;
+      document.getElementById('slider-ffe').value = state.ffe;
+      document.getElementById('slider-width').value = state.width;
+      document.getElementById('slider-depth').value = state.depth;
+
+      // Update preset button styles
+      ['opt1', 'opt2', 'opt3'].forEach(id => {
+        const btn = document.getElementById(`preset-${id}`);
+        btn.className = id === presetId
+          ? 'px-3 py-1.5 text-xs font-semibold rounded-lg transition-all bg-white text-slate-900 shadow-sm'
+          : 'px-3 py-1.5 text-xs font-semibold rounded-lg transition-all text-slate-600 hover:text-slate-900';
+      });
+
+      updateAll();
+    }
+
+    function onSliderChange() {
+      state.setback = parseFloat(document.getElementById('slider-setback').value);
+      state.ffe = parseFloat(document.getElementById('slider-ffe').value);
+      state.width = parseFloat(document.getElementById('slider-width').value);
+      state.depth = parseFloat(document.getElementById('slider-depth').value);
+      state.angle = parseFloat(document.getElementById('slider-angle').value);
+      updateAll();
+    }
+
+    function setAngle(deg) {
+      state.angle = deg;
+      document.getElementById('slider-angle').value = deg;
+      updateAll();
+    }
+
+    function setSlice(slice) {
+      state.slice = slice;
+      document.getElementById('slice-east').className = slice === 'east'
+        ? 'px-2 py-1 text-[11px] font-semibold rounded-lg bg-slate-900 text-white transition-all'
+        : 'px-2 py-1 text-[11px] font-semibold rounded-lg text-slate-600 hover:bg-slate-200/70 transition-all';
+      document.getElementById('slice-west').className = slice === 'west'
+        ? 'px-2 py-1 text-[11px] font-semibold rounded-lg bg-slate-900 text-white transition-all'
+        : 'px-2 py-1 text-[11px] font-semibold rounded-lg text-slate-600 hover:bg-slate-200/70 transition-all';
+      updateAll();
+    }
+
+    function togglePlanLayer(layer, visible) {
+      state.planLayers[layer] = visible;
+      saveStateToLocal();
+      renderPlanSVG(computeMetrics());
+    }
+
+    function onTerraceChange() {
+      state.terraces.yard.enabled = document.getElementById('chk-yard-enable').checked;
+      state.terraces.yard.x = parseFloat(document.getElementById('sl-yard-x').value);
+      state.terraces.yard.y = parseFloat(document.getElementById('sl-yard-y').value);
+      state.terraces.yard.w = parseFloat(document.getElementById('sl-yard-w').value);
+      state.terraces.yard.d = parseFloat(document.getElementById('sl-yard-d').value);
+      state.terraces.yard.angle = parseFloat(document.getElementById('sl-yard-angle').value);
+
+      state.terraces.shed.enabled = document.getElementById('chk-shed-enable').checked;
+      state.terraces.shed.x = parseFloat(document.getElementById('sl-shed-x').value);
+      state.terraces.shed.y = parseFloat(document.getElementById('sl-shed-y').value);
+      state.terraces.shed.w = parseFloat(document.getElementById('sl-shed-w').value);
+      state.terraces.shed.d = parseFloat(document.getElementById('sl-shed-d').value);
+      state.terraces.shed.angle = parseFloat(document.getElementById('sl-shed-angle').value);
+
+      updateAll();
+    }
+
+    function setTerraceAngle(key, deg) {
+      state.terraces[key].angle = deg;
+      document.getElementById(`sl-${key}-angle`).value = deg;
+      updateAll();
+    }
+
+    function alignTerracesToContours() {
+      state.terraces.yard.angle = 20;
+      state.terraces.shed.angle = 20;
+      document.getElementById('sl-yard-angle').value = 20;
+      document.getElementById('sl-shed-angle').value = 20;
+      updateAll();
+    }
+
+    // Compute fill volume (BCY), pad elevation, and downhill wall height for a rotated rectangular terrace/pad
+    function computeTerracePad(pad) {
+      const clampedX = Math.max(0, Math.min(100 - pad.w, pad.x));
+      const clampedY = Math.max(0, Math.min(100 - pad.d, pad.y));
+      const cx = clampedX + pad.w / 2;
+      const cy = clampedY + pad.d / 2;
+      const angle = pad.angle || 0;
+      const rad = (angle * Math.PI) / 180;
+      const cos = Math.cos(rad);
+      const sin = Math.sin(rad);
+
+      const toWorld = (lx, ly) => ({
+        x: cx + lx * cos + ly * sin,
+        y: cy - lx * sin + ly * cos
+      });
+
+      const corners = [
+        toWorld(-pad.w / 2, -pad.d / 2),
+        toWorld(pad.w / 2, -pad.d / 2),
+        toWorld(-pad.w / 2, pad.d / 2),
+        toWorld(pad.w / 2, pad.d / 2)
+      ];
+      const elevs = corners.map((c) => getElev(c.x, c.y));
+      const minE = Math.min(...elevs);
+      const maxE = Math.max(...elevs);
+
+      // Set finished pad elevation 0.5' below highest uphill corner (topsoil strip)
+      const padElev = maxE - 0.5;
+      const maxWallH = Math.max(0, padElev - minE);
+
+      const steps = 6;
+      const dx = pad.w / steps;
+      const dy = pad.d / steps;
+      let fillCuFt = 0;
+      for (let i = 0; i < steps; i++) {
+        for (let j = 0; j < steps; j++) {
+          const lx = -pad.w / 2 + (i + 0.5) * dx;
+          const ly = -pad.d / 2 + (j + 0.5) * dy;
+          const pt = toWorld(lx, ly);
+          fillCuFt += Math.max(0, padElev - getElev(pt.x, pt.y)) * dx * dy;
+        }
+      }
+      // Include 15% allowance for sloped/rockery outer edge transitions
+      const fillCY = pad.enabled ? Math.round((fillCuFt * 1.15) / 27) : 0;
+      const area = Math.round(pad.w * pad.d);
+      const withinSetbacks = corners.every((c) => c.x >= 5 && c.x <= 95 && c.y >= 20 && c.y <= 95);
+      const isContourAligned = angle >= 14 && angle <= 26;
+
+      return {
+        ...pad,
+        x: clampedX,
+        y: clampedY,
+        cx,
+        cy,
+        angle,
+        padElev,
+        maxWallH,
+        fillCY,
+        area,
+        withinSetbacks,
+        isContourAligned
+      };
+    }
+
+    function setMobileTab(tab) {
+      state.mobileTab = tab;
+      const secPanel = document.getElementById('panel-section');
+      const planPanel = document.getElementById('panel-plan');
+      const secTab = document.getElementById('tab-section');
+      const planTab = document.getElementById('tab-plan');
+
+      if (tab === 'section') {
+        secPanel.classList.remove('hidden');
+        planPanel.classList.add('hidden', 'xl:flex');
+        secTab.className = 'flex-1 py-2 text-xs font-semibold rounded-lg bg-slate-900 text-white';
+        planTab.className = 'flex-1 py-2 text-xs font-semibold rounded-lg text-slate-600';
+      } else {
+        planPanel.classList.remove('hidden');
+        secPanel.classList.add('hidden', 'xl:flex');
+        planTab.className = 'flex-1 py-2 text-xs font-semibold rounded-lg bg-slate-900 text-white';
+        secTab.className = 'flex-1 py-2 text-xs font-semibold rounded-lg text-slate-600';
+      }
+    }
+
+    // =========================================================================
+    // EXCAVATION, DRIVEWAY, HEIGHT & SOIL-REUSE CALCULATIONS
+    // =========================================================================
+    function computeMetrics() {
+      const sp = getActiveSliceParams();
+      const rad = (state.angle * Math.PI) / 180;
+      const cos = Math.cos(rad);
+      const sin = Math.sin(rad);
+
+      // Front and rear points along the active (possibly rotated) section slice
+      const pFront = localToWorld(sp.lxSlice, -state.depth / 2 + sp.lyOffset);
+      const pRear = localToWorld(sp.lxSlice, state.depth / 2 + sp.lyOffset);
+
+      // Intersection of the rotated slice line with SE Bella Vista Pl (y = 0)
+      const dFront = pFront.y / cos;
+      const dRear = dFront + state.depth;
+      const pStreet = {
+        x: pFront.x - dFront * sin,
+        y: 0
+      };
+
+      const slicePointAt = (d) => ({
+        x: pStreet.x + d * sin,
+        y: d * cos
+      });
+      const gradeAtD = (d) => {
+        const pt = slicePointAt(d);
+        return getElev(pt.x, pt.y);
+      };
+
+      const gradeStreet = getElev(pStreet.x, 0);
+      const gradeFront = getElev(pFront.x, pFront.y);
+      const gradeRear = getElev(pRear.x, pRear.y);
+      const gradeMid = (gradeFront + gradeRear) / 2;
+      const rearCut = Math.max(0, gradeRear - sp.ffe);
+
+      // Integrate cut volume across the rotated Level 1 footprint (incl. footing allowance)
+      const gridN = 10;
+      const cellW = state.width / gridN;
+      const cellD = state.depth / gridN;
+      let totalCutCuFt = 0;
+
+      for (let i = 0; i < gridN; i++) {
+        const lx = -state.width / 2 + (i + 0.5) * cellW;
+        const isEastCell = lx >= 0;
+        const padOffset = (state.preset === 'opt3' && isEastCell) ? 8 : 0;
+        const padFfe = (state.preset === 'opt3' && isEastCell) ? state.ffe + 4.0 : state.ffe;
+
+        for (let j = 0; j < gridN; j++) {
+          const ly = -state.depth / 2 + (j + 0.5) * cellD + padOffset;
+          const pt = localToWorld(lx, ly);
+          const cutH = Math.max(0, getElev(pt.x, pt.y) - padFfe) + 1.5; // +1.5' equiv. footing & over-excavation
+          totalCutCuFt += cutH * cellW * cellD;
+        }
+      }
+
+      const bcy = Math.round(totalCutCuFt / 27);
+      const lcy = Math.round(bcy * 1.2); // +20% swell factor
+      const trucks = Math.ceil(lcy / 12);
+
+      // Driveway run & slope to the East Garage entry
+      const eastLyFront = -state.depth / 2 + (state.preset === 'opt3' ? 8 : 0);
+      const pGarFront = localToWorld(state.width * 0.25, eastLyFront);
+      const driveStartX = state.preset === 'opt2'
+        ? Math.max(18, pGarFront.x - 32)
+        : Math.max(15, Math.min(88, pGarFront.x));
+      const driveRun = Math.hypot(pGarFront.x - driveStartX, pGarFront.y);
+      const driveStartElev = getElev(driveStartX, 0);
+      const eastFfe = state.preset === 'opt3' ? state.ffe + 4.0 : state.ffe;
+      const driveSlopePct = driveRun > 0 ? Math.abs((eastFfe - driveStartElev) / driveRun) * 100 : 0;
+
+      // Check all 4 footprint corners against 5' side and 20' front setbacks
+      const corners = [
+        localToWorld(-state.width / 2, -state.depth / 2),
+        localToWorld(state.width / 2, -state.depth / 2 + (state.preset === 'opt3' ? 8 : 0)),
+        localToWorld(-state.width / 2, state.depth / 2),
+        localToWorld(state.width / 2, state.depth / 2 + (state.preset === 'opt3' ? 8 : 0))
+      ];
+      const encroachments = corners.filter((c) => c.x < 5 || c.x > 95 || c.y < 20 || c.y > 100);
+
+      // Building story elevations (9.5' L1, 10' L2, 9' L3 + 3.5' roof pitch)
+      const l1Height = 9.5;
+      const l2Height = 10.0;
+      const l3Height = 9.0;
+      const roofPitchH = 3.5;
+
+      const l2Ffe = sp.ffe + l1Height;
+      const l3Ffe = l2Ffe + l2Height;
+      const peakRidge = l3Ffe + l3Height + roofPitchH;
+      const heightVsAvgGrade = peakRidge - gradeMid;
+
+      // Cut-and-fill rocky soil reuse calculations (~85% of BCY is usable rocky subsoil)
+      const usableRockyCY = Math.round(bcy * 0.85);
+      const yardPad = computeTerracePad(state.terraces.yard);
+      const shedPad = computeTerracePad(state.terraces.shed);
+      const totalReusedCY = yardPad.fillCY + shedPad.fillCY;
+      const remainingCY = usableRockyCY - totalReusedCY;
+      const trucksSaved = Math.round((Math.min(usableRockyCY, totalReusedCY) * 1.2) / 12);
+
+      return {
+        sp, dFront, dRear,
+        pStreet, slicePointAt, gradeAtD,
+        gradeStreet, gradeFront, gradeRear, gradeMid,
+        rearCut, bcy, lcy, trucks,
+        driveRun, driveSlopePct, driveStartX,
+        encroachments,
+        l2Ffe, l3Ffe, peakRidge, heightVsAvgGrade,
+        usableRockyCY, yardPad, shedPad, totalReusedCY, remainingCY, trucksSaved
+      };
+    }
+
+    function updateMetricsUI(m) {
+      // Slider numeric readouts
+      document.getElementById('val-setback').textContent = `${state.setback}'`;
+      document.getElementById('val-ffe').textContent = `${state.ffe.toFixed(1)}'`;
+      document.getElementById('val-width').textContent = `${state.width}'`;
+      document.getElementById('val-depth').textContent = `${state.depth}'`;
+      document.getElementById('val-angle').textContent = `${state.angle > 0 ? '+' : ''}${state.angle}°`;
+
+      // Setback encroachment badge
+      const sbBadge = document.getElementById('badge-setback-check');
+      if (m.encroachments.length > 0) {
+        sbBadge.textContent = 'SETBACK ENCROACHMENT';
+        sbBadge.className = 'text-[10px] font-mono-cad font-bold px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200';
+      } else {
+        sbBadge.textContent = 'WITHIN SETBACKS';
+        sbBadge.className = 'text-[10px] font-mono-cad font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200';
+      }
+
+      // Card 1: Max Rear Cut
+      document.getElementById('metric-cut').textContent = `${m.rearCut.toFixed(1)}'`;
+      document.getElementById('metric-cut-sub').textContent = `on ${m.sp.isEast ? 'East' : 'West'} slice (Grade ${m.gradeRear.toFixed(1)}')`;
+      const wallBadge = document.getElementById('badge-wall-eng');
+      if (m.rearCut > 4) {
+        wallBadge.textContent = ">4' ENG. WALL";
+        wallBadge.className = 'text-[10px] font-mono-cad font-bold px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200';
+      } else {
+        wallBadge.textContent = "≤4' STANDARD";
+        wallBadge.className = 'text-[10px] font-mono-cad font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200';
+      }
+
+      // Card 2: Excavation Volume
+      document.getElementById('metric-bcy').textContent = m.bcy.toLocaleString();
+      document.getElementById('metric-lcy').textContent = `${m.lcy.toLocaleString()} LCY`;
+      document.getElementById('metric-trucks').textContent = `~${m.trucks} dump truck loads (12 CY each), incl. 2.5' footing allowance.`;
+
+      // Card 3: Driveway Slope
+      document.getElementById('metric-drive-pct').textContent = `${m.driveSlopePct.toFixed(1)}%`;
+      document.getElementById('metric-drive-run').textContent = state.preset === 'opt2'
+        ? `over ~${Math.round(m.driveRun)}' diagonal run`
+        : `over ~${Math.round(m.driveRun)}' run`;
+      const driveBadge = document.getElementById('badge-drive');
+      if (m.driveSlopePct <= 12) {
+        driveBadge.textContent = 'COMFORTABLE';
+        driveBadge.className = 'text-[10px] font-mono-cad font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200';
+      } else if (m.driveSlopePct <= 15) {
+        driveBadge.textContent = 'MODERATE';
+        driveBadge.className = 'text-[10px] font-mono-cad font-bold px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200';
+      } else {
+        driveBadge.textContent = 'STEEP (>15%)';
+        driveBadge.className = 'text-[10px] font-mono-cad font-bold px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200';
+      }
+
+      // Card 4: L2 & Height
+      document.getElementById('metric-l2-ffe').textContent = `${m.l2Ffe.toFixed(1)}'`;
+      document.getElementById('metric-height-avg').textContent = `${m.heightVsAvgGrade.toFixed(1)}' tall`;
+      document.getElementById('metric-ridge').textContent = `Peak Ridge ~${m.peakRidge.toFixed(1)}' vs. Avg Grade ~${m.gradeMid.toFixed(1)}' (35' ref).`;
+      const hBadge = document.getElementById('badge-height');
+      if (m.heightVsAvgGrade <= 35) {
+        hBadge.textContent = "UNDER 35' CAP";
+        hBadge.className = 'text-[10px] font-mono-cad font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200';
+      } else {
+        hBadge.textContent = "EXCEEDS 35'";
+        hBadge.className = 'text-[10px] font-mono-cad font-bold px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200';
+      }
+
+      // Subtitle
+      const angleLabel = state.angle === 0 ? '0° (Street Parallel)' : `${state.angle > 0 ? '+' : ''}${state.angle}° Rotated`;
+      document.getElementById('section-subtitle').textContent =
+        `Showing ${m.sp.isEast ? 'East Slice (Garage/Workshop)' : 'West Slice (1-BR ADU / SW View)'} · ${angleLabel} · FFE ${m.sp.ffe.toFixed(1)}'`;
+
+      // Square Footage Summary
+      const l2Sf = Math.min(1480, Math.max(1280, Math.round(state.width * state.depth * 0.73)));
+      const l3Sf = 500;
+      const mainTotal = l2Sf + l3Sf;
+      const garageSf = Math.round((state.width * 0.52) * state.depth);
+      const aduSf = Math.min(980, Math.round((state.width * 0.46) * (state.depth - 2)));
+
+      document.getElementById('sf-main').textContent = `${mainTotal.toLocaleString()} sf`;
+      document.getElementById('sf-garage').textContent = `~${garageSf.toLocaleString()} sf`;
+      document.getElementById('sf-adu').textContent = `~${aduSf.toLocaleString()} sf`;
+
+      // Update Cut-and-Fill Terrace & Shed Planner UI
+      const avail = Math.max(1, m.usableRockyCY);
+      const usedPct = Math.round((m.totalReusedCY / avail) * 100);
+      document.getElementById('soil-avail-cy').textContent = m.usableRockyCY.toLocaleString();
+      document.getElementById('soil-used-cy').textContent = m.totalReusedCY.toLocaleString();
+      document.getElementById('soil-used-pct').textContent = `BCY (${usedPct}% of rocky fill)`;
+
+      const remLabel = document.getElementById('soil-rem-label');
+      const remVal = document.getElementById('soil-rem-cy');
+      const trucksSavedEl = document.getElementById('soil-trucks-saved');
+      const balBadge = document.getElementById('badge-soil-balance');
+
+      if (m.remainingCY >= 0) {
+        remLabel.textContent = 'Remaining to Haul / Spread';
+        remVal.textContent = m.remainingCY.toLocaleString();
+        trucksSavedEl.textContent = `BCY (~${m.trucksSaved} truckloads saved)`;
+        balBadge.textContent = m.totalReusedCY > 0 ? `${usedPct}% REUSED ON-SITE` : 'NO TERRACES ACTIVE';
+        balBadge.className = 'text-[11px] font-mono-cad font-bold px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 w-fit';
+      } else {
+        remLabel.textContent = 'Additional Fill Needed';
+        remVal.textContent = `+${Math.abs(m.remainingCY).toLocaleString()}`;
+        trucksSavedEl.textContent = `BCY import (100% dig reused)`;
+        balBadge.textContent = `EXCEEDS DIG (+${Math.abs(m.remainingCY)} BCY)`;
+        balBadge.className = 'text-[11px] font-mono-cad font-bold px-3 py-1 rounded-full bg-rose-50 text-rose-700 border border-rose-200 w-fit';
+      }
+
+      // Progress bar widths
+      const yardPctBar = Math.min(100, (m.yardPad.fillCY / avail) * 100);
+      const shedPctBar = Math.min(100 - yardPctBar, (m.shedPad.fillCY / avail) * 100);
+      document.getElementById('bar-yard').style.width = `${yardPctBar.toFixed(1)}%`;
+      document.getElementById('bar-shed').style.width = `${shedPctBar.toFixed(1)}%`;
+
+      // Yard slider readouts & badges
+      document.getElementById('val-yard-x').textContent = `${m.yardPad.x}'`;
+      document.getElementById('val-yard-y').textContent = `${m.yardPad.y}'`;
+      document.getElementById('val-yard-w').textContent = `${m.yardPad.w}'`;
+      document.getElementById('val-yard-d').textContent = `${m.yardPad.d}'`;
+      document.getElementById('val-yard-angle').textContent = `${m.yardPad.angle > 0 ? '+' : ''}${m.yardPad.angle}°`;
+      document.getElementById('yard-cy-badge').textContent = m.yardPad.enabled ? `${m.yardPad.fillCY} BCY` : 'OFF';
+      const yWallBadge = document.getElementById('yard-wall-badge');
+      yWallBadge.textContent = `WALL: ${m.yardPad.maxWallH.toFixed(1)}'`;
+      yWallBadge.className = m.yardPad.maxWallH > 4
+        ? 'text-[10px] font-mono-cad font-bold px-2 py-0.5 rounded-md bg-amber-50 border border-amber-200 text-amber-800'
+        : 'text-[10px] font-mono-cad font-bold px-2 py-0.5 rounded-md bg-emerald-50 border border-emerald-200 text-emerald-800';
+      document.getElementById('yard-meta').textContent = m.yardPad.enabled
+        ? `Area: ${m.yardPad.area.toLocaleString()} sq ft · Elev: ~${m.yardPad.padElev.toFixed(1)}' · ${m.yardPad.isContourAligned ? 'Contour-aligned (uniform straight wall)' : 'L-shaped corner wall'} · ${m.yardPad.maxWallH > 4 ? 'Step into 2 tiers' : 'Single ≤4\' rockery'}`
+        : 'Toggle on to place a flat landscaped terrace using rocky fill.';
+
+      // Shed slider readouts & badges
+      document.getElementById('val-shed-x').textContent = `${m.shedPad.x}'`;
+      document.getElementById('val-shed-y').textContent = `${m.shedPad.y}'`;
+      document.getElementById('val-shed-w').textContent = `${m.shedPad.w}'`;
+      document.getElementById('val-shed-d').textContent = `${m.shedPad.d}'`;
+      document.getElementById('val-shed-angle').textContent = `${m.shedPad.angle > 0 ? '+' : ''}${m.shedPad.angle}°`;
+      document.getElementById('shed-cy-badge').textContent = m.shedPad.enabled ? `${m.shedPad.fillCY} BCY` : 'OFF';
+      const sWallBadge = document.getElementById('shed-wall-badge');
+      sWallBadge.textContent = `WALL: ${m.shedPad.maxWallH.toFixed(1)}'`;
+      sWallBadge.className = m.shedPad.maxWallH > 4
+        ? 'text-[10px] font-mono-cad font-bold px-2 py-0.5 rounded-md bg-amber-50 border border-amber-200 text-amber-800'
+        : 'text-[10px] font-mono-cad font-bold px-2 py-0.5 rounded-md bg-emerald-50 border border-emerald-200 text-emerald-800';
+      document.getElementById('shed-meta').textContent = m.shedPad.enabled
+        ? `Pad: ${m.shedPad.area} sq ft · Elev: ~${m.shedPad.padElev.toFixed(1)}' · ${m.shedPad.isContourAligned ? 'Contour-aligned' : 'Lot-aligned'} · ${m.shedPad.withinSetbacks ? 'Within 5\' setbacks' : 'Check 5\' setback clearance'}`
+        : 'Toggle on to plan a compacted rocky pad for a future shed.';
+    }
+
+    // =========================================================================
+    // PANEL 1: CROSS-SECTION SVG (PERPENDICULAR TO ROTATED HOUSE AXIS)
+    // Horizontal: d = 0' (Street) -> 100' (Uphill along rotated Section A)
+    // Vertical: Elev 105' -> 165' (60 ft range)
+    // =========================================================================
+    function renderSectionSVG(m) {
+      const W = 720, H = 440;
+      const padL = 62, padR = 32, padT = 28, padB = 54;
+      const plotW = W - padL - padR; // 626
+      const plotH = H - padT - padB; // 358
+
+      // Coordinate converters
+      const sx = (dFt) => padL + (dFt / 100) * plotW;
+      const sy = (elevFt) => padT + ((165 - elevFt) / 60) * plotH;
+
+      // Natural grade polyline points along rotated Section A (0 to 100)
+      const gradePts = [];
+      for (let d = 0; d <= 100; d += 5) {
+        gradePts.push(`${sx(d).toFixed(1)},${sy(m.gradeAtD(d)).toFixed(1)}`);
+      }
+      const earthPoly = `${sx(0)},${sy(105)} ${gradePts.join(' ')} ${sx(100)},${sy(105)}`;
+
+      // Excavation cut polygon (between natural grade and L1 slab from dFront to dRear)
+      const slabY = sy(m.sp.ffe);
+      const cutTopPts = [];
+      for (let d = m.dFront; d <= m.dRear; d += 2) {
+        const g = Math.max(m.sp.ffe, m.gradeAtD(d));
+        cutTopPts.push(`${sx(d).toFixed(1)},${sy(g).toFixed(1)}`);
+      }
+      cutTopPts.push(`${sx(m.dRear).toFixed(1)},${sy(Math.max(m.sp.ffe, m.gradeRear)).toFixed(1)}`);
+      const cutPoly = `${sx(m.dFront).toFixed(1)},${slabY.toFixed(1)} ${cutTopPts.join(' ')} ${sx(m.dRear).toFixed(1)},${slabY.toFixed(1)}`;
+
+      // 35' Max Height Reference Envelope (35' above natural grade)
+      const envPts = [];
+      for (let d = 0; d <= 100; d += 10) {
+        envPts.push(`${sx(d).toFixed(1)},${sy(m.gradeAtD(d) + 35).toFixed(1)}`);
+      }
+
+      // Building geometry along section axis
+      const deckDepth = 8;
+      const l3Depth = Math.round(state.depth * 0.52);
+      const l3FrontD = m.dRear - l3Depth;
+
+      // 20' street setback projected onto the rotated section axis
+      const dSetback20 = 20 / Math.cos((state.angle * Math.PI) / 180);
+
+      // Grid lines
+      let gridSVG = '';
+      for (let e = 105; e <= 165; e += 5) {
+        const yPos = sy(e);
+        const isMajor = (e % 10 === 0);
+        gridSVG += `<line x1="${padL}" y1="${yPos}" x2="${W - padR}" y2="${yPos}" stroke="${isMajor ? '#cbd5e1' : '#e2e8f0'}" stroke-width="${isMajor ? 1 : 0.6}" />`;
+        gridSVG += `<text x="${padL - 8}" y="${yPos + 3}" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="9" fill="#64748b">${e}'</text>`;
+      }
+      for (let d = 0; d <= 100; d += 10) {
+        const xPos = sx(d);
+        gridSVG += `<line x1="${xPos}" y1="${padT}" x2="${xPos}" y2="${H - padB}" stroke="#e2e8f0" stroke-width="0.6" />`;
+        gridSVG += `<text x="${xPos}" y="${H - padB + 15}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9" fill="#64748b">${d}'</text>`;
+      }
+
+      // Retaining wall height callout
+      const wallTopY = sy(Math.max(m.sp.ffe, m.gradeRear));
+      const wallBotY = sy(m.sp.ffe);
+
+      // Rear walk-out patio at Level 2 meeting natural grade
+      const patioEndD = Math.min(98, m.dRear + 12);
+
+      const svg = `
+        <svg id="svg-section" class="cad-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}">
+          <defs>
+            <pattern id="cut-hatch" width="7" height="7" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse">
+              <line x1="0" y1="0" x2="0" y2="7" stroke="#dc2626" stroke-width="1.4" opacity="0.65" />
+            </pattern>
+            <linearGradient id="earth-grad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#e7e5e4" stop-opacity="0.9" />
+              <stop offset="100%" stop-color="#d6d3d1" stop-opacity="0.55" />
+            </linearGradient>
+            <marker id="sw-arrow" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#d97706" />
+            </marker>
+          </defs>
+
+          <!-- Background & Grid -->
+          <rect x="0" y="0" width="${W}" height="${H}" fill="#fcfcfd" />
+          ${gridSVG}
+
+          <!-- 20' Front Setback Vertical Line -->
+          <line x1="${sx(dSetback20)}" y1="${padT}" x2="${sx(dSetback20)}" y2="${H - padB}" stroke="#0284c7" stroke-width="1.2" stroke-dasharray="5 4" />
+          <text x="${sx(dSetback20) + 4}" y="${padT + 12}" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="600" fill="#0369a1">20' SETBACK</text>
+
+          <!-- Existing Earth Profile -->
+          <polygon points="${earthPoly}" fill="url(#earth-grad)" />
+          <polyline points="${gradePts.join(' ')}" fill="none" stroke="#78716c" stroke-width="2" stroke-dasharray="6 4" />
+
+          <!-- 35' Max Height Reference Envelope -->
+          <polyline points="${envPts.join(' ')}" fill="none" stroke="#64748b" stroke-width="1.2" stroke-dasharray="4 4" opacity="0.8" />
+          <text x="${sx(84)}" y="${sy(m.gradeAtD(84) + 35) - 5}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8" font-weight="600" fill="#475569">35' HEIGHT REF. ENVELOPE</text>
+
+          <!-- Excavation Cut Zone (Hatched) -->
+          <polygon class="hover-zone" points="${cutPoly}" fill="#fee2e2" fill-opacity="0.7"
+            onmouseenter="showTooltip(event, 'Excavation Cut Zone', 'Max rear cut: ${m.rearCut.toFixed(1)} ft. Est. total site dig: ${m.bcy} BCY (${m.lcy} LCY / ~${m.trucks} trucks).')"
+            onmouseleave="hideTooltip()" />
+          <polygon points="${cutPoly}" fill="url(#cut-hatch)" pointer-events="none" />
+
+          <!-- Driveway Profile (SE Bella Vista Pl -> Level 1) -->
+          <line x1="${sx(0)}" y1="${sy(m.gradeStreet)}" x2="${sx(m.dFront)}" y2="${sy(m.sp.ffe)}" stroke="#475569" stroke-width="4" stroke-linecap="round" />
+          <text x="${sx(m.dFront / 2)}" y="${sy((m.gradeStreet + m.sp.ffe) / 2) - 8}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="700" fill="#334155">
+            DRIVEWAY (${m.driveSlopePct.toFixed(1)}%)
+          </text>
+
+          <!-- SE Bella Vista Pl Street Marker -->
+          <rect x="${sx(0) - 24}" y="${sy(m.gradeStreet) - 3}" width="24" height="6" fill="#334155" rx="1" />
+          <text x="${sx(0) + 4}" y="${H - 12}" font-family="Inter, sans-serif" font-size="10" font-weight="700" fill="#0f172a">STREET: SE BELLA VISTA PL (0')</text>
+          <text x="${sx(100)}" y="${H - 12}" text-anchor="end" font-family="Inter, sans-serif" font-size="10" font-weight="700" fill="#0f172a">UPHILL ALONG SECTION A (100')</text>
+
+          <!-- LEVEL 1: Garage/Workshop or 1-BR ADU -->
+          <rect class="hover-zone" x="${sx(m.dFront)}" y="${sy(m.l2Ffe)}" width="${sx(m.dRear) - sx(m.dFront)}" height="${sy(m.sp.ffe) - sy(m.l2Ffe)}"
+            fill="${m.sp.isEast ? '#cbd5e1' : '#d1fae5'}" fill-opacity="0.88" stroke="#1e293b" stroke-width="1.8"
+            onmouseenter="showTooltip(event, 'Level 1 (${m.sp.isEast ? 'Garage & Workshop' : '1-Bedroom ADU'})', 'FFE: ${m.sp.ffe.toFixed(1)} ft · Floor-to-Floor: 9.5 ft · Tucked into hillside with daylight front.')"
+            onmouseleave="hideTooltip()" />
+          <text x="${sx((m.dFront + m.dRear) / 2)}" y="${sy(m.sp.ffe + 5.2)}" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" font-weight="700" fill="#0f172a">
+            ${m.sp.isEast ? 'LEVEL 1: GARAGE & WORKSHOP' : 'LEVEL 1: 1-BR ADU'}
+          </text>
+          <text x="${sx((m.dFront + m.dRear) / 2)}" y="${sy(m.sp.ffe + 2.4)}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.5" fill="#334155">
+            FFE ${m.sp.ffe.toFixed(1)}' (9.5' H)
+          </text>
+
+          <!-- Rear Retaining Wall (Heavy Terracotta/Red Bar) -->
+          <line x1="${sx(m.dRear)}" y1="${wallBotY}" x2="${sx(m.dRear)}" y2="${wallTopY}" stroke="#b91c1c" stroke-width="4.5" stroke-linecap="square" />
+          <g transform="translate(${sx(m.dRear) + 8}, ${(wallTopY + wallBotY) / 2})">
+            <rect x="0" y="-10" width="76" height="20" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1" />
+            <text x="38" y="3" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="700" fill="#b91c1c">WALL: ${m.rearCut.toFixed(1)}'</text>
+          </g>
+
+          <!-- LEVEL 2: Main Living Space (~1,400 sf) with Vaulted SW Ceiling -->
+          <polygon class="hover-zone"
+            points="${sx(m.dFront)},${sy(m.l2Ffe)} ${sx(m.dRear)},${sy(m.l2Ffe)} ${sx(m.dRear)},${sy(m.l3Ffe)} ${sx(l3FrontD)},${sy(m.l3Ffe)} ${sx(m.dFront)},${sy(m.l3Ffe - 1.5)}"
+            fill="#ccfbf1" fill-opacity="0.9" stroke="#0f766e" stroke-width="2"
+            onmouseenter="showTooltip(event, 'Level 2: Main Living Space (~1,400 sq ft)', 'FFE: ${m.l2Ffe.toFixed(1)} ft · Kitchen, Great Room, Master Suite, Laundry, Guest Bath. Vaulted SW ceiling + 8 ft cantilevered deck + rear walk-out patio.')"
+            onmouseleave="hideTooltip()" />
+          <text x="${sx((m.dFront + m.dRear) / 2)}" y="${sy(m.l2Ffe + 5.5)}" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" font-weight="700" fill="#115e59">
+            LEVEL 2: MAIN LIVING (~1,400 SF)
+          </text>
+          <text x="${sx((m.dFront + m.dRear) / 2)}" y="${sy(m.l2Ffe + 2.6)}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.5" fill="#0f766e">
+            FFE ${m.l2Ffe.toFixed(1)}' · VAULTED SW GREAT ROOM
+          </text>
+
+          <!-- Level 2 Cantilevered SW View Deck (8' deep on Front) -->
+          <rect x="${sx(m.dFront - deckDepth)}" y="${sy(m.l2Ffe + 0.8)}" width="${sx(m.dFront) - sx(m.dFront - deckDepth)}" height="${sy(m.l2Ffe) - sy(m.l2Ffe + 0.8)}" fill="#0f766e" />
+          <line x1="${sx(m.dFront - deckDepth)}" y1="${sy(m.l2Ffe + 4)}" x2="${sx(m.dFront - deckDepth)}" y2="${sy(m.l2Ffe)}" stroke="#0f766e" stroke-width="1.5" />
+          <text x="${sx(m.dFront - deckDepth / 2)}" y="${sy(m.l2Ffe + 5.5)}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.5" font-weight="700" fill="#0f766e">8' SW DECK</text>
+
+          <!-- Level 2 Rear Walk-Out Patio (Rear side meeting grade) -->
+          <line x1="${sx(m.dRear)}" y1="${sy(m.l2Ffe)}" x2="${sx(patioEndD)}" y2="${sy(m.l2Ffe)}" stroke="#15803d" stroke-width="3" />
+          <text x="${sx((m.dRear + patioEndD) / 2)}" y="${sy(m.l2Ffe) - 5}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.5" font-weight="700" fill="#15803d">WALK-OUT PATIO</text>
+
+          <!-- LEVEL 3: Secondary Bedrooms (~500 sf) Stepped Back on Rear Half -->
+          <polygon class="hover-zone"
+            points="${sx(l3FrontD)},${sy(m.l3Ffe)} ${sx(m.dRear)},${sy(m.l3Ffe)} ${sx(m.dRear)},${sy(m.l3Ffe + 9)} ${sx((l3FrontD + m.dRear) / 2)},${sy(m.peakRidge)} ${sx(l3FrontD)},${sy(m.l3Ffe + 9)}"
+            fill="#e0e7ff" fill-opacity="0.92" stroke="#4338ca" stroke-width="1.8"
+            onmouseenter="showTooltip(event, 'Level 3: Secondary Bedrooms (~500 sq ft)', 'FFE: ${m.l3Ffe.toFixed(1)} ft · Peak Ridge: ${m.peakRidge.toFixed(1)} ft. Stepped back on the uphill half to stay under the 35 ft height cap.')"
+            onmouseleave="hideTooltip()" />
+          <text x="${sx((l3FrontD + m.dRear) / 2)}" y="${sy(m.l3Ffe + 5.2)}" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.5" font-weight="700" fill="#312e81">
+            L3: 2 BR + BATH
+          </text>
+          <text x="${sx((l3FrontD + m.dRear) / 2)}" y="${sy(m.l3Ffe + 2.4)}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8" fill="#4338ca">
+            STEPPED BACK (~500 SF)
+          </text>
+
+          <!-- SW View Sightline Arrow -->
+          <line x1="${sx(m.dFront - 2)}" y1="${sy(m.l2Ffe + 6.5)}" x2="${sx(2)}" y2="${sy(m.l2Ffe + 1.5)}" stroke="#d97706" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#sw-arrow)" />
+          <text x="${sx(m.dFront - 14)}" y="${sy(m.l2Ffe + 8.5)}" text-anchor="middle" font-family="Inter, sans-serif" font-size="8.5" font-weight="700" fill="#b45309">SW VIEW SIGHTLINE</text>
+
+          <!-- Elevation Axis Title -->
+          <text x="16" y="${H / 2}" text-anchor="middle" transform="rotate(-90 16 ${H / 2})" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="600" fill="#475569">ELEVATION (FEET)</text>
+        </svg>
+      `;
+
+      document.getElementById('section-svg-container').innerHTML = svg;
+    }
+
+    // =========================================================================
+    // PANEL 2: LEVEL 2 FOOTPRINT & VERTICAL STACKING PLAN (TOP-DOWN SVG)
+    // =========================================================================
+    function renderPlanSVG(m = computeMetrics()) {
+      const W = 500, H = 500;
+      const ox = 50, oy = 440, sc = 4; // 100' = 400u
+      const px = (xFt) => ox + xFt * sc;
+      const py = (yFt) => oy - yFt * sc;
+
+      // Building bounds in unrotated frame around pivot (cx0, cy0)
+      const { cx0, cy0, xWest, xEast } = getFootprintPivot();
+      const xMid = xWest + state.width * 0.48;
+      const rotAttr = `transform="rotate(${state.angle}, ${px(cx0).toFixed(1)}, ${py(cy0).toFixed(1)})"`;
+
+      const yFrontW = state.setback;
+      const yFrontE = state.preset === 'opt3' ? state.setback + 8 : state.setback;
+      const yRearW = yFrontW + state.depth;
+      const yRearE = yFrontE + state.depth;
+
+      // 2' Topographic Contours
+      let topoSVG = '';
+      let viewConeSVG = '';
+      if (state.planLayers.topo) {
+        for (let e = 110; e <= 138; e += 2) {
+          const pts = [];
+          for (let x = 0; x <= 100; x += 5) {
+            const y = (e - 110 - 0.08 * x) / (0.22 - 0.0002 * x);
+            pts.push(`${px(x).toFixed(1)},${py(y).toFixed(1)}`);
+          }
+          const isMajor = (e % 4 === 2);
+          topoSVG += `<polyline points="${pts.join(' ')}" fill="none" stroke="${isMajor ? '#d97706' : '#fcd34d'}" stroke-width="${isMajor ? 1.1 : 0.7}" opacity="${isMajor ? 0.65 : 0.5}" />`;
+          if ([112, 118, 124, 130, 136].includes(e)) {
+            const lx = 8;
+            const ly = (e - 110 - 0.08 * lx) / (0.22 - 0.0002 * lx);
+            if (ly > 3 && ly < 97) {
+              topoSVG += `<text x="${px(lx)}" y="${py(ly) - 2}" font-family="JetBrains Mono, monospace" font-size="8" font-weight="600" fill="#b45309">${e}'</text>`;
+            }
+          }
+        }
+        // SW View Cone (rotates with the house front facade)
+        viewConeSVG = `
+          <g ${rotAttr}>
+            <polygon points="${px(xWest)},${py(yFrontW)} ${px(xMid + 6)},${py(yFrontW)} ${px(xMid - 4)},${py(yFrontW - 36)} ${px(xWest - 20)},${py(yFrontW - 36)}" fill="url(#plan-sw-grad)" />
+            <line x1="${px(xWest + 14)}" y1="${py(yFrontW)}" x2="${px(xWest + 8)}" y2="${py(yFrontW - 28)}" stroke="#d97706" stroke-width="1.8" stroke-dasharray="4 3" marker-end="url(#plan-sw-arrow)" />
+          </g>
+        `;
+      }
+
+      // Level 1 Footprint Below (Dashed) + Dynamic Driveway to Rotated Garage
+      let l1SVG = '';
+      if (state.planLayers.l1) {
+        const eastLyFront = -state.depth / 2 + (state.preset === 'opt3' ? 8 : 0);
+        const gLeft = localToWorld(2, eastLyFront);
+        const gRight = localToWorld(state.width / 2 - 2, eastLyFront);
+        const dStartL = Math.max(8, m.driveStartX - 9);
+        const dStartR = Math.min(92, m.driveStartX + 9);
+        const drivePoly = `${px(dStartL).toFixed(1)},${py(0)} ${px(dStartR).toFixed(1)},${py(0)} ${px(gRight.x).toFixed(1)},${py(gRight.y).toFixed(1)} ${px(gLeft.x).toFixed(1)},${py(gLeft.y).toFixed(1)}`;
+        const dMidX = (dStartL + dStartR + gLeft.x + gRight.x) / 4;
+        const dMidY = (gLeft.y + gRight.y) / 4;
+
+        l1SVG = `
+          <g id="layer-l1-below">
+            <!-- Dynamic Driveway connecting Street to Rotated Garage -->
+            <polygon points="${drivePoly}" fill="#e2e8f0" stroke="#64748b" stroke-width="1" stroke-dasharray="4 2" />
+            <text x="${px(dMidX).toFixed(1)}" y="${py(dMidY).toFixed(1)}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.5" fill="#475569">DRIVEWAY</text>
+
+            <!-- ADU Parking Pad (West side behind 20' setback) -->
+            <rect x="${px(7)}" y="${py(42)}" width="${12 * sc}" height="${22 * sc}" fill="#e2e8f0" stroke="#64748b" stroke-width="1" stroke-dasharray="3 2" />
+            <text x="${px(13)}" y="${py(31)}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7" font-weight="600" fill="#475569">ADU PAD</text>
+
+            <!-- Rotated L1 Building Outlines -->
+            <g ${rotAttr}>
+              <!-- L1 Garage/Workshop (East) -->
+              <rect x="${px(xMid)}" y="${py(yRearE)}" width="${(xEast - xMid) * sc}" height="${state.depth * sc}" fill="none" stroke="#334155" stroke-width="1.6" stroke-dasharray="5 3" />
+              <!-- L1 ADU (West) -->
+              <rect x="${px(xWest)}" y="${py(yRearW)}" width="${(xMid - xWest) * sc}" height="${(state.depth - 2) * sc}" fill="none" stroke="#15803d" stroke-width="1.6" stroke-dasharray="5 3" />
+            </g>
+          </g>
+        `;
+      }
+
+      // Level 2 Main Living Floor Plan (~1,400 sf, Highlighted & Rotated)
+      let l2SVG = '';
+      if (state.planLayers.l2) {
+        const l2YFront = yFrontW;
+        const l2YRear = yFrontW + state.depth;
+        const deckD = 8;
+        const patioD = 10;
+
+        const masterW = state.width * 0.34;
+        const greatW = state.width * 0.36;
+        const kitW = state.width - masterW - greatW;
+        const northStripD = state.depth * 0.36;
+        const southLivingD = state.depth - northStripD;
+
+        l2SVG = `
+          <g id="layer-l2-main" ${rotAttr}>
+            <!-- Cantilevered 8' SW View Deck -->
+            <rect x="${px(xWest)}" y="${py(l2YFront)}" width="${(masterW + greatW) * sc}" height="${deckD * sc}" fill="#ccfbf1" fill-opacity="0.7" stroke="#0f766e" stroke-width="1.4" stroke-dasharray="3 2" />
+            <text x="${px(xWest + (masterW + greatW) / 2)}" y="${py(l2YFront - deckD / 2) + 3}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8" font-weight="700" fill="#0f766e">8' CANTILEVERED SW VIEW DECK</text>
+
+            <!-- Rear Walk-Out Patio (Rear side meeting grade) -->
+            <rect x="${px(xWest + 8)}" y="${py(l2YRear + patioD)}" width="${(state.width - 16) * sc}" height="${patioD * sc}" rx="3" fill="#dcfce7" fill-opacity="0.75" stroke="#15803d" stroke-width="1.2" stroke-dasharray="3 2" />
+            <text x="${px(xWest + state.width / 2)}" y="${py(l2YRear + patioD / 2) + 3}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8" font-weight="700" fill="#166534">REAR WALK-OUT PATIO (AT GRADE)</text>
+
+            <!-- Level 2 Main Envelope -->
+            <rect x="${px(xWest)}" y="${py(l2YRear)}" width="${state.width * sc}" height="${state.depth * sc}" fill="#f0fdfa" fill-opacity="0.93" stroke="#0f766e" stroke-width="2.2" />
+
+            <!-- Room 1: Primary Master Suite (W/SW Corner) -->
+            <rect x="${px(xWest)}" y="${py(l2YFront + southLivingD)}" width="${masterW * sc}" height="${southLivingD * sc}" fill="#ccfbf1" fill-opacity="0.45" stroke="#0f766e" stroke-width="1" />
+            <text x="${px(xWest + masterW / 2)}" y="${py(l2YFront + southLivingD / 2) - 2}" text-anchor="middle" font-family="Inter, sans-serif" font-size="8.5" font-weight="700" fill="#115e59">PRIMARY</text>
+            <text x="${px(xWest + masterW / 2)}" y="${py(l2YFront + southLivingD / 2) + 8}" text-anchor="middle" font-family="Inter, sans-serif" font-size="8" font-weight="600" fill="#0f766e">SUITE (SW)</text>
+
+            <!-- Room 2: Great Room (SW / Center) -->
+            <rect x="${px(xWest + masterW)}" y="${py(l2YFront + southLivingD)}" width="${greatW * sc}" height="${southLivingD * sc}" fill="#99f6e4" fill-opacity="0.4" stroke="#0f766e" stroke-width="1" />
+            <text x="${px(xWest + masterW + greatW / 2)}" y="${py(l2YFront + southLivingD / 2) - 2}" text-anchor="middle" font-family="Inter, sans-serif" font-size="9" font-weight="700" fill="#115e59">GREAT ROOM</text>
+            <text x="${px(xWest + masterW + greatW / 2)}" y="${py(l2YFront + southLivingD / 2) + 8}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7" fill="#0f766e">VAULTED SW</text>
+
+            <!-- Room 3: Kitchen & Dining (S/SE) -->
+            <rect x="${px(xWest + masterW + greatW)}" y="${py(l2YFront + southLivingD)}" width="${kitW * sc}" height="${southLivingD * sc}" fill="#ccfbf1" fill-opacity="0.35" stroke="#0f766e" stroke-width="1" />
+            <text x="${px(xWest + masterW + greatW + kitW / 2)}" y="${py(l2YFront + southLivingD / 2) - 2}" text-anchor="middle" font-family="Inter, sans-serif" font-size="8.5" font-weight="700" fill="#115e59">KITCHEN</text>
+            <text x="${px(xWest + masterW + greatW + kitW / 2)}" y="${py(l2YFront + southLivingD / 2) + 8}" text-anchor="middle" font-family="Inter, sans-serif" font-size="8" font-weight="600" fill="#0f766e">&amp; DINING</text>
+
+            <!-- Room 4: Rear Uphill Service Strip (Laundry, Guest Bath, Pantry, Stairs) -->
+            <rect x="${px(xWest)}" y="${py(l2YRear)}" width="${state.width * sc}" height="${northStripD * sc}" fill="#e2e8f0" fill-opacity="0.45" stroke="#0f766e" stroke-width="1" />
+            <text x="${px(xWest + state.width / 2)}" y="${py(l2YRear - northStripD / 2) + 3}" text-anchor="middle" font-family="Inter, sans-serif" font-size="8" font-weight="600" fill="#334155">
+              LAUNDRY · GUEST BATH · PANTRY · STAIRS (UPHILL)
+            </text>
+          </g>
+        `;
+      }
+
+      // Level 3 Footprint Above (Stepped back on Rear half, ~500 sf, Rotated)
+      let l3SVG = '';
+      if (state.planLayers.l3) {
+        const l3W = state.width * 0.68;
+        const l3D = state.depth * 0.52;
+        const l3X = xEast - l3W;
+        const l3YRear = yFrontW + state.depth;
+        l3SVG = `
+          <g id="layer-l3-above" ${rotAttr}>
+            <rect x="${px(l3X)}" y="${py(l3YRear)}" width="${l3W * sc}" height="${l3D * sc}" fill="#e0e7ff" fill-opacity="0.45" stroke="#4338ca" stroke-width="1.8" stroke-dasharray="6 3" />
+            <text x="${px(l3X + l3W / 2)}" y="${py(l3YRear - l3D / 2) + 3}" text-anchor="middle" font-family="Inter, sans-serif" font-size="8.5" font-weight="700" fill="#312e81">
+              L3 ABOVE: 2 BR + BATH (~500 SF)
+            </text>
+          </g>
+        `;
+      }
+
+      // Rotated Section Slice Cut Line Indicator (from d=-2 to d=102 along Section A)
+      const secStart = m.slicePointAt(-2);
+      const secEnd = m.slicePointAt(102);
+
+      // Highlight any corner encroaching past setbacks
+      const warnSVG = m.encroachments.map((pt) => `
+        <circle cx="${px(pt.x).toFixed(1)}" cy="${py(pt.y).toFixed(1)}" r="6" fill="#e11d48" fill-opacity="0.25" stroke="#e11d48" stroke-width="1.8" />
+      `).join('');
+
+      // Cut-and-Fill Terraces & Future Shed Pad Layer
+      let terracesSVG = '';
+      if (state.planLayers.terraces) {
+        if (m.yardPad.enabled) {
+          const yp = m.yardPad;
+          const yRot = `transform="rotate(${yp.angle}, ${px(yp.cx).toFixed(1)}, ${py(yp.cy).toFixed(1)})"`;
+          const yWallSVG = yp.isContourAligned
+            ? `<line x1="${px(yp.x)}" y1="${py(yp.y)}" x2="${px(yp.x + yp.w)}" y2="${py(yp.y)}" stroke="#166534" stroke-width="3.2" />`
+            : `<polyline points="${px(yp.x)},${py(yp.y + yp.d)} ${px(yp.x)},${py(yp.y)} ${px(yp.x + yp.w)},${py(yp.y)}" fill="none" stroke="#166534" stroke-width="3" />`;
+          terracesSVG += `
+            <g id="layer-yard-terrace" ${yRot}>
+              <rect x="${px(yp.x)}" y="${py(yp.y + yp.d)}" width="${yp.w * sc}" height="${yp.d * sc}" rx="3" fill="#bbf7d0" fill-opacity="0.55" stroke="#15803d" stroke-width="1.5" stroke-dasharray="4 2" />
+              <!-- Downhill Rockery Retaining Edge -->
+              ${yWallSVG}
+              <text x="${px(yp.x + yp.w / 2)}" y="${py(yp.y + yp.d / 2) - 4}" text-anchor="middle" font-family="Inter, sans-serif" font-size="7.5" font-weight="700" fill="#14532d">FLAT YARD</text>
+              <text x="${px(yp.x + yp.w / 2)}" y="${py(yp.y + yp.d / 2) + 5}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="6.8" font-weight="600" fill="#166534">${yp.fillCY} BCY · ~${yp.padElev.toFixed(0)}'</text>
+            </g>
+          `;
+        }
+        if (m.shedPad.enabled) {
+          const spPad = m.shedPad;
+          const sRot = `transform="rotate(${spPad.angle}, ${px(spPad.cx).toFixed(1)}, ${py(spPad.cy).toFixed(1)})"`;
+          const shedW = Math.min(spPad.w - 4, 16);
+          const shedD = Math.min(spPad.d - 4, 12);
+          const shedX = spPad.x + (spPad.w - shedW) / 2;
+          const shedY = spPad.y + (spPad.d - shedD) / 2;
+          const sWallSVG = spPad.isContourAligned
+            ? `<line x1="${px(spPad.x)}" y1="${py(spPad.y)}" x2="${px(spPad.x + spPad.w)}" y2="${py(spPad.y)}" stroke="#92400e" stroke-width="3.2" />`
+            : `<polyline points="${px(spPad.x)},${py(spPad.y + spPad.d)} ${px(spPad.x)},${py(spPad.y)} ${px(spPad.x + spPad.w)},${py(spPad.y)}" fill="none" stroke="#92400e" stroke-width="3" />`;
+          terracesSVG += `
+            <g id="layer-shed-pad" ${sRot}>
+              <rect x="${px(spPad.x)}" y="${py(spPad.y + spPad.d)}" width="${spPad.w * sc}" height="${spPad.d * sc}" rx="3" fill="#fde68a" fill-opacity="0.58" stroke="#b45309" stroke-width="1.5" />
+              <!-- Downhill Rockery Edge -->
+              ${sWallSVG}
+              <!-- Inner Future Shed Footprint (up to 16'x12') -->
+              <rect x="${px(shedX)}" y="${py(shedY + shedD)}" width="${shedW * sc}" height="${shedD * sc}" fill="#fffbeb" fill-opacity="0.85" stroke="#92400e" stroke-width="1.2" stroke-dasharray="3 2" />
+              <text x="${px(spPad.x + spPad.w / 2)}" y="${py(spPad.y + spPad.d / 2) - 3}" text-anchor="middle" font-family="Inter, sans-serif" font-size="7.5" font-weight="700" fill="#78350f">SHED PAD</text>
+              <text x="${px(spPad.x + spPad.w / 2)}" y="${py(spPad.y + spPad.d / 2) + 6}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="6.8" font-weight="600" fill="#92400e">${spPad.fillCY} BCY · ~${spPad.padElev.toFixed(0)}'</text>
+            </g>
+          `;
+        }
+      }
+
+      const svg = `
+        <svg id="svg-plan" class="cad-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}">
+          <defs>
+            <clipPath id="plan-clip">
+              <rect x="${px(0)}" y="${py(100)}" width="${100 * sc}" height="${100 * sc}" />
+            </clipPath>
+            <linearGradient id="plan-sw-grad" x1="100%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.28" />
+              <stop offset="100%" stop-color="#f59e0b" stop-opacity="0.02" />
+            </linearGradient>
+            <marker id="plan-sw-arrow" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#d97706" />
+            </marker>
+          </defs>
+
+          <rect x="0" y="0" width="${W}" height="${H}" fill="#fcfcfd" />
+          <rect x="${px(0)}" y="${py(100)}" width="${100 * sc}" height="${100 * sc}" fill="#f8fafc" />
+
+          <!-- SE Bella Vista Pl -->
+          <rect x="0" y="${py(0)}" width="${W}" height="44" fill="#e2e8f0" />
+          <line x1="0" y1="${py(0)}" x2="${W}" y2="${py(0)}" stroke="#64748b" stroke-width="1.5" />
+          <text x="250" y="${py(0) + 25}" text-anchor="middle" font-family="Inter, sans-serif" font-size="10.5" font-weight="700" letter-spacing="1.4" fill="#334155">SE BELLA VISTA PL</text>
+
+          <!-- Contours & SW View -->
+          <g clip-path="url(#plan-clip)">${topoSVG}${viewConeSVG}</g>
+
+          <!-- Parcel Boundary & Setbacks -->
+          <rect x="${px(0)}" y="${py(100)}" width="${100 * sc}" height="${100 * sc}" fill="none" stroke="#0f172a" stroke-width="2" />
+          <rect x="${px(5)}" y="${py(100)}" width="${90 * sc}" height="${80 * sc}" fill="none" stroke="#0284c7" stroke-width="1.1" stroke-dasharray="5 4" />
+          <text x="${px(50)}" y="${py(96)}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.5" fill="#0369a1">90' × 80' BUILDABLE ENVELOPE (5' SIDES, 20' FRONT)</text>
+
+          <!-- Layers -->
+          ${terracesSVG}
+          ${l1SVG}
+          ${l2SVG}
+          ${l3SVG}
+          ${warnSVG}
+
+          <!-- Active Rotated Section Slice Line -->
+          <g clip-path="url(#plan-clip)">
+            <line x1="${px(secStart.x).toFixed(1)}" y1="${py(secStart.y).toFixed(1)}" x2="${px(secEnd.x).toFixed(1)}" y2="${py(secEnd.y).toFixed(1)}" stroke="#e11d48" stroke-width="1.5" stroke-dasharray="6 3" opacity="0.85" />
+          </g>
+          <rect x="${Math.max(54, Math.min(410, px(secEnd.x) - 28)).toFixed(1)}" y="${py(104)}" width="56" height="14" rx="3" fill="#e11d48" />
+          <text x="${Math.max(82, Math.min(438, px(secEnd.x))).toFixed(1)}" y="${py(104) + 10}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.5" font-weight="700" fill="#ffffff">SECTION A</text>
+
+          <!-- North Arrow -->
+          <g transform="translate(474, 62)">
+            <circle cx="0" cy="0" r="14" fill="#ffffff" stroke="#334155" stroke-width="1" />
+            <polygon points="0,-10 4,5 0,2 -4,5" fill="#0f172a" />
+            <text x="0" y="-17" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.5" font-weight="700" fill="#0f172a">N</text>
+          </g>
+        </svg>
+      `;
+
+      document.getElementById('plan-svg-container').innerHTML = svg;
+    }
+
+    // =========================================================================
+    // TOOLTIPS & SVG EXPORT
+    // =========================================================================
+    function showTooltip(evt, title, body) {
+      const tt = document.getElementById('cad-tooltip');
+      document.getElementById('tt-title').textContent = title;
+      document.getElementById('tt-body').textContent = body;
+      tt.classList.remove('hidden');
+      tt.style.left = Math.min(window.innerWidth - 280, evt.clientX + 14) + 'px';
+      tt.style.top = Math.max(12, evt.clientY - 64) + 'px';
+    }
+
+    function hideTooltip() {
+      document.getElementById('cad-tooltip').classList.add('hidden');
+    }
+
+    // =========================================================================
+    // SAVE / LOAD LAYOUT (LOCALSTORAGE + JSON FILE EXPORT/IMPORT)
+    // =========================================================================
+    const STORAGE_KEY = 'vancouver_hillside_planner_v1';
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => toast.classList.add('hidden'), 2600);
+    }
+
+    function saveStateToLocal() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (err) {
+        // Ignore storage quota or sandboxed iframe restrictions
+      }
+    }
+
+    function applyLoadedState(parsed) {
+      if (!parsed || typeof parsed !== 'object') return false;
+      if (['opt1', 'opt2', 'opt3'].includes(parsed.preset)) state.preset = parsed.preset;
+      if (typeof parsed.setback === 'number') state.setback = Math.min(45, Math.max(20, parsed.setback));
+      if (typeof parsed.ffe === 'number') state.ffe = Math.min(125, Math.max(115, parsed.ffe));
+      if (typeof parsed.width === 'number') state.width = Math.min(68, Math.max(52, parsed.width));
+      if (typeof parsed.depth === 'number') state.depth = Math.min(38, Math.max(28, parsed.depth));
+      if (typeof parsed.angle === 'number') state.angle = Math.min(35, Math.max(-25, parsed.angle));
+      if (['east', 'west'].includes(parsed.slice)) state.slice = parsed.slice;
+
+      if (parsed.planLayers && typeof parsed.planLayers === 'object') {
+        ['l2', 'l1', 'l3', 'topo', 'terraces'].forEach((k) => {
+          if (typeof parsed.planLayers[k] === 'boolean') state.planLayers[k] = parsed.planLayers[k];
+        });
+      }
+
+      if (parsed.terraces && typeof parsed.terraces === 'object') {
+        ['yard', 'shed'].forEach((k) => {
+          const src = parsed.terraces[k];
+          if (src && typeof src === 'object') {
+            if (typeof src.enabled === 'boolean') state.terraces[k].enabled = src.enabled;
+            if (typeof src.x === 'number') state.terraces[k].x = src.x;
+            if (typeof src.y === 'number') state.terraces[k].y = src.y;
+            if (typeof src.w === 'number') state.terraces[k].w = src.w;
+            if (typeof src.d === 'number') state.terraces[k].d = src.d;
+            if (typeof src.angle === 'number') state.terraces[k].angle = src.angle;
+          }
+        });
+      }
+      return true;
+    }
+
+    function loadStateFromLocal() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        applyLoadedState(JSON.parse(raw));
+      } catch (err) {
+        // Ignore unavailable or invalid localStorage data
+      }
+    }
+
+    function syncControlsFromState() {
+      // Sync preset buttons
+      ['opt1', 'opt2', 'opt3'].forEach((id) => {
+        const btn = document.getElementById(`preset-${id}`);
+        if (btn) {
+          btn.className = id === state.preset
+            ? 'px-3 py-1.5 text-xs font-semibold rounded-lg transition-all bg-white text-slate-900 shadow-sm'
+            : 'px-3 py-1.5 text-xs font-semibold rounded-lg transition-all text-slate-600 hover:text-slate-900';
+        }
+      });
+
+      // Sync house sliders
+      document.getElementById('slider-setback').value = state.setback;
+      document.getElementById('slider-ffe').value = state.ffe;
+      document.getElementById('slider-width').value = state.width;
+      document.getElementById('slider-depth').value = state.depth;
+      document.getElementById('slider-angle').value = state.angle;
+
+      // Sync slice buttons
+      document.getElementById('slice-east').className = state.slice === 'east'
+        ? 'px-2 py-1 text-[11px] font-semibold rounded-lg bg-slate-900 text-white transition-all'
+        : 'px-2 py-1 text-[11px] font-semibold rounded-lg text-slate-600 hover:bg-slate-200/70 transition-all';
+      document.getElementById('slice-west').className = state.slice === 'west'
+        ? 'px-2 py-1 text-[11px] font-semibold rounded-lg bg-slate-900 text-white transition-all'
+        : 'px-2 py-1 text-[11px] font-semibold rounded-lg text-slate-600 hover:bg-slate-200/70 transition-all';
+
+      // Sync plan layer checkboxes
+      document.getElementById('chk-l2').checked = state.planLayers.l2;
+      document.getElementById('chk-l1').checked = state.planLayers.l1;
+      document.getElementById('chk-l3').checked = state.planLayers.l3;
+      document.getElementById('chk-topo').checked = state.planLayers.topo;
+      document.getElementById('chk-terraces').checked = state.planLayers.terraces;
+
+      // Sync yard & shed controls
+      document.getElementById('chk-yard-enable').checked = state.terraces.yard.enabled;
+      document.getElementById('sl-yard-x').value = state.terraces.yard.x;
+      document.getElementById('sl-yard-y').value = state.terraces.yard.y;
+      document.getElementById('sl-yard-w').value = state.terraces.yard.w;
+      document.getElementById('sl-yard-d').value = state.terraces.yard.d;
+      document.getElementById('sl-yard-angle').value = state.terraces.yard.angle;
+
+      document.getElementById('chk-shed-enable').checked = state.terraces.shed.enabled;
+      document.getElementById('sl-shed-x').value = state.terraces.shed.x;
+      document.getElementById('sl-shed-y').value = state.terraces.shed.y;
+      document.getElementById('sl-shed-w').value = state.terraces.shed.w;
+      document.getElementById('sl-shed-d').value = state.terraces.shed.d;
+      document.getElementById('sl-shed-angle').value = state.terraces.shed.angle;
+    }
+
+    function exportLayoutJSON() {
+      try {
+        const payload = {
+          version: 1,
+          savedAt: new Date().toISOString(),
+          parcel: 'SE Bella Vista Pl, Vancouver, WA (100x100)',
+          ...state
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `vancouver_hillside_${state.preset}_layout.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast(`Saved vancouver_hillside_${state.preset}_layout.json`);
+      } catch (err) {
+        console.error('Save layout failed:', err);
+        showToast('Could not save layout file');
+      }
+    }
+
+    function importLayoutJSON(evt) {
+      const file = evt.target.files && evt.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (applyLoadedState(parsed)) {
+            syncControlsFromState();
+            updateAll();
+            showToast(`Loaded layout from ${file.name}`);
+          } else {
+            showToast('Invalid layout file format');
+          }
+        } catch (err) {
+          console.error('Load layout failed:', err);
+          showToast('Could not read JSON layout file');
+        } finally {
+          evt.target.value = '';
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function downloadActiveSVG() {
+      try {
+        const targetId = (window.innerWidth < 1280 && state.mobileTab === 'plan') ? 'svg-plan' : 'svg-section';
+        const svgEl = document.getElementById(targetId);
+        if (!svgEl) return;
+        const serializer = new XMLSerializer();
+        const source = '<?xml version="1.0" encoding="UTF-8"?>\n' + serializer.serializeToString(svgEl);
+        const blob = new Blob([source], { type: 'image/svg+xml;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `vancouver_${state.preset}_${targetId}.svg`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+
+        showToast(`Downloaded vancouver_${state.preset}_${targetId}.svg`);
+      } catch (err) {
+        console.error('Export failed:', err);
+      }
+    }
+
+    function updateAll() {
+      const m = computeMetrics();
+      updateMetricsUI(m);
+      renderSectionSVG(m);
+      renderPlanSVG(m);
+      saveStateToLocal();
+    }
+
+    // Initialize
+    window.addEventListener('DOMContentLoaded', () => {
+      loadStateFromLocal();
+      syncControlsFromState();
+      setMobileTab('section');
+      updateAll();
+    });
+  </script>
+</body>
+</html>
